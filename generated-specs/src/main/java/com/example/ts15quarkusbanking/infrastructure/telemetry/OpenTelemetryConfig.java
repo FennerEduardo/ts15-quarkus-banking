@@ -28,14 +28,23 @@ public class OpenTelemetryConfig {
             .setResource(Resource.getDefault().merge(Resource.create(Attributes.of(AttributeKey.stringKey("service.name"), service))))
             .addSpanProcessor(BatchSpanProcessor.builder(OtlpHttpSpanExporter.builder().setEndpoint(endpoint.replaceAll("/+$", "") + "/v1/traces").build()).build())
             .build();
+        // The RED metrics of the commands (ghk.commands, ghk.command.duration), every OTEL_METRIC_EXPORT_INTERVAL ms (60 s).
+        io.opentelemetry.sdk.metrics.SdkMeterProvider meterProvider = io.opentelemetry.sdk.metrics.SdkMeterProvider.builder()
+            .setResource(Resource.getDefault().merge(Resource.create(Attributes.of(AttributeKey.stringKey("service.name"), service))))
+            .registerMetricReader(io.opentelemetry.sdk.metrics.export.PeriodicMetricReader.builder(
+                io.opentelemetry.exporter.otlp.http.metrics.OtlpHttpMetricExporter.builder().setEndpoint(endpoint.replaceAll("/+$", "") + "/v1/metrics").build())
+                .setInterval(java.time.Duration.ofMillis(Long.parseLong(System.getenv().getOrDefault("OTEL_METRIC_EXPORT_INTERVAL", "60000")))).build())
+            .build();
         try {
             OpenTelemetrySdk.builder()
                 .setTracerProvider(tracerProvider)
+                .setMeterProvider(meterProvider)
                 .setPropagators(ContextPropagators.create(W3CTraceContextPropagator.getInstance()))
                 .buildAndRegisterGlobal();
         } catch (IllegalStateException alreadyRegistered) {
             // Keep the registered one (OpenTelemetry Java agent, or a test harness).
             tracerProvider.close();
+            meterProvider.close();
         }
     }
 }

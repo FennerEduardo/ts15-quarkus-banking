@@ -64,6 +64,8 @@ class PaymentExecutionHttpIntegrationTest {
     private static String bearer(Map<String, Object> claims) throws Exception {
         Map<String, Object> all = new java.util.HashMap<>(claims);
         all.putIfAbsent("roles", ROLES);
+        // A subject too: the features with @owner give what a caller creates to its sub.
+        if (all.containsKey(JwtTenantFilter.TENANT_CLAIM)) all.putIfAbsent("sub", "it-user");
         return "Bearer " + JwtTenantFilter.sign(all, SECRET);
     }
 
@@ -96,6 +98,7 @@ class PaymentExecutionHttpIntegrationTest {
         HttpResponse<String> res = post("/api/v1/payment-execution/" + UUID.randomUUID() + "/execute_payment", Map.of("Authorization", bearer(Map.of(JwtTenantFilter.TENANT_CLAIM, "acme", "roles", java.util.List.of()))));
         assertEquals(403, res.statusCode());
     }
+
 
 
     @Test

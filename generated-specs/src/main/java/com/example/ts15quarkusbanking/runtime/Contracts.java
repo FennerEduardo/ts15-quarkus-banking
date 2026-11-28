@@ -32,13 +32,44 @@ public final class Contracts {
         }
     }
 
-    /** grants: commands of a role aggregate and the role each one gives the user (assign_docente → docente). */
-    public record AggregateContract(List<String> fields, Map<String, OperationContract> commands, OperationContract list, OperationContract get, Map<String, String> grants) {
+    /**
+     * grants: commands of a role aggregate and the role each one gives the user (assign_docente → docente).
+     * owner: BOLA (OWASP API1), the field that names the owner (@owner:field); null when the tenant owns the aggregate.
+     */
+    public record AggregateContract(List<String> fields, Map<String, OperationContract> commands, OperationContract list, OperationContract get, Map<String, String> grants, String owner) {
         public AggregateContract {
             fields = fields == null ? List.of() : fields;
             commands = commands == null ? Map.of() : commands;
             grants = grants == null ? Map.of() : grants;
         }
+    }
+
+    /** Another owner's aggregate (OWASP API1): 404, so its existence is not revealed. */
+    public static final class NotFoundException extends RuntimeException {
+        public NotFoundException(String message) {
+            super(message);
+        }
+    }
+
+    /** Roles that act on every aggregate of the tenant whoever owns it (GHK_OWNER_BYPASS_ROLES, e.g. "teller,backoffice"). */
+    public static List<String> ownerBypassRoles() {
+        String value = System.getProperty("ghk.owner.bypass-roles", System.getenv().getOrDefault("GHK_OWNER_BYPASS_ROLES", ""));
+        return java.util.Arrays.stream(value.split("[ ,]+")).filter(r -> !r.isBlank()).toList();
+    }
+
+    /** Sentinel of ownerScope: the caller is not limited to an owner. */
+    public static final String ANY_OWNER = "\u0000any";
+
+    /**
+     * The owner a caller is limited to on a type with an owner: its subject, or null when its token has none. ANY_OWNER
+     * when there is no limit (no caller, no owner on the type, or a bypass role).
+     */
+    public static String ownerScope(String aggregateType, Caller caller) {
+        AggregateContract a = ALL.get(aggregateType);
+        if (caller == null || a == null || a.owner() == null) return ANY_OWNER;
+        List<String> bypass = ownerBypassRoles();
+        if (caller.roles().stream().anyMatch(bypass::contains)) return ANY_OWNER;
+        return caller.subject();
     }
 
     /** Who calls: the roles and permissions of the validated token. */
@@ -74,7 +105,7 @@ public final class Contracts {
 
     private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     public static final Map<String, AggregateContract> ALL = parse(String.join("",
-        "{\"PaymentExecution\":{\"fields\":[],\"commands\":{\"execute_payment\":{\"fields\":[],\"roles\":[],\"permissions\":[],\"deletes\":false}},\"list\":{\"roles\":[],\"permissions\":[],\"public\":false},\"get\":{\"roles\":[],\"permissions\":[],\"public\":false},\"grants\":{}}}"
+        "{\"PaymentExecution\":{\"fields\":[],\"commands\":{\"execute_payment\":{\"fields\":[],\"roles\":[],\"permissions\":[],\"deletes\":false}},\"list\":{\"roles\":[],\"permissions\":[],\"public\":false},\"get\":{\"roles\":[],\"permissions\":[],\"public\":false},\"grants\":{},\"owner\":null}}"
     ));
     /** Fields that are secrets (a password): validated, never stored in the read model or the events. */
     public static final Pattern SECRET = Pattern.compile("^(password|password_confirmation|current_password|new_password|passwd|secret|token|api_key|apikey)$", Pattern.CASE_INSENSITIVE);
@@ -174,6 +205,10 @@ public final class Contracts {
                     case "max" -> n != null && size(v) > n ? "must be at most " + param : null;
                     case "min" -> n != null && size(v) < n ? "must be at least " + param : null;
                     case "enum" -> Arrays.asList(param.split(",")).contains(String.valueOf(v)) ? null : "must be one of " + param;
+                    // Money (K-03): a decimal amount as text, never a float, with at most the decimals of its currency.
+                    case "money" -> v instanceof String s && MONEY_TEXT.matcher(s).matches() && decimals(s) <= Money.scaleOf(currencyOf(payload)) ? null
+                        : "must be an amount as text with at most " + Money.scaleOf(currencyOf(payload)) + " decimals, e.g. \"1250.00\"";
+                    case "currency" -> v instanceof String s && s.matches("^[A-Z]{3}$") ? null : "must be an ISO 4217 currency code, e.g. \"COP\"";
                     default -> null;
                 };
                 if (problem != null) errors.add(new FieldError(f.name(), name, f.name() + " " + problem));
@@ -186,5 +221,54 @@ public final class Contracts {
     public static void validate(OperationContract op, Map<String, Object> payload) {
         List<FieldError> errors = fieldErrors(op, payload);
         if (!errors.isEmpty()) throw new FieldValidationException(errors);
+    }
+
+    /** The rules of a field of an aggregate type, from the commands that write it (K-07: sensitive, mask:last4, mask:email). */
+    public static List<String> fieldRulesOf(String aggregateType, String field) {
+        AggregateContract a = ALL.get(aggregateType);
+        if (a == null) return List.of();
+        return a.commands().values().stream().flatMap(op -> op.fields().stream()).filter(f -> f.name().equals(field)).flatMap(f -> f.rules().stream()).toList();
+    }
+
+    /** A field whose rules say sensitive: validated, never stored in the read model nor published in the event. */
+    public static boolean isSensitive(String aggregateType, String field) {
+        return fieldRulesOf(aggregateType, field).contains("sensitive");
+    }
+
+    /** What the reads return of the fields with mask:last4 ("************1234") or mask:email ("j***@example.com"). */
+    public static Object masked(String aggregateType, String field, Object value) {
+        if (value == null || "".equals(value)) return value;
+        List<String> rules = fieldRulesOf(aggregateType, field);
+        String s = String.valueOf(value);
+        if (rules.contains("mask:last4")) return s.length() <= 4 ? "*".repeat(s.length()) : "*".repeat(s.length() - 4) + s.substring(s.length() - 4);
+        if (rules.contains("mask:email")) {
+            int at = s.indexOf('@');
+            return at <= 0 ? "***" : s.charAt(0) + "***" + s.substring(at);
+        }
+        return value;
+    }
+
+    private static final Pattern MONEY_TEXT = Pattern.compile("^-?\\d{1,18}(\\.\\d+)?$");
+
+    private static int decimals(String amount) {
+        int dot = amount.indexOf('.');
+        return dot < 0 ? 0 : amount.length() - dot - 1;
+    }
+
+    /** The currency of a payload's money fields: its currency field, else GHK_DEFAULT_CURRENCY. */
+    static String currencyOf(Map<String, Object> payload) {
+        for (String k : List.of("currency", "moneda", "currency_code")) if (payload.get(k) instanceof String s && !s.isBlank()) return s.toUpperCase();
+        return System.getenv().getOrDefault("GHK_DEFAULT_CURRENCY", "").toUpperCase();
+    }
+
+    /** The money fields with exactly the decimals of their currency ("1250.5" COP → "1250.50"), once they are valid. */
+    public static void normalizeMoney(OperationContract op, Map<String, Object> payload) {
+        if (op == null) return;
+        int scale = Money.scaleOf(currencyOf(payload));
+        for (FieldContract f : op.fields()) {
+            if (f.rules().contains("money") && payload.get(f.name()) instanceof String s && MONEY_TEXT.matcher(s).matches()) {
+                payload.put(f.name(), new java.math.BigDecimal(s).setScale(scale, java.math.RoundingMode.UNNECESSARY).toPlainString());
+            }
+        }
     }
 }

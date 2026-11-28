@@ -39,6 +39,7 @@ public class JwtTenantFilter implements ContainerRequestFilter {
     public void filter(ContainerRequestContext request) {
         String path = request.getUriInfo().getPath();
         if (!(path.startsWith("/api/") || path.startsWith("api/"))) return;
+        tenant.request(request.getUriInfo().getRequestUri().getPath(), request.getHeaderString("traceparent"));
         // The sign-in and the registration are what issue tokens.
         if (path.matches("/?api/v1/auth/(login|register)")) return;
         Map<?, ?> claims = claimsOf(request.getHeaderString("Authorization"), secret.orElse(""));
@@ -51,8 +52,8 @@ public class JwtTenantFilter implements ContainerRequestFilter {
             return;
         }
         if (tenantId == null) {
-            request.abortWith(Response.status(Response.Status.UNAUTHORIZED).type(MediaType.APPLICATION_JSON)
-                .entity("{\"detail\":\"A valid bearer token with a tenant is required\"}").build());
+            request.abortWith(Response.status(Response.Status.UNAUTHORIZED).type(com.example.ts15quarkusbanking.api.Problems.contentType())
+                .entity(com.example.ts15quarkusbanking.api.Problems.json(401, "A valid bearer token with a tenant is required", "UNAUTHENTICATED", request.getUriInfo().getRequestUri().getPath(), request.getHeaderString("traceparent"), null)).build());
             return;
         }
         java.util.List<String> permissions = new java.util.ArrayList<>(strings(claims.get("permissions")));

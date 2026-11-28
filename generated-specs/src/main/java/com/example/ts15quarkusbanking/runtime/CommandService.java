@@ -75,7 +75,37 @@ public class CommandService {
         this.s = Schema.name(schema);
     }
 
+    /**
+     * Runs a command and records its RED metrics (K-11): ghk.commands (count, by aggregate.type, command and outcome:
+     * created, replayed, in_progress, rejected, forbidden, not_found, error) and ghk.command.duration (seconds).
+     */
     public Result handle(Request request) throws SQLException {
+        long started = System.nanoTime();
+        String outcome = "error";
+        try {
+            Result result = run(request);
+            outcome = result.status().replace('-', '_');
+            return result;
+        } catch (Contracts.ForbiddenException e) {
+            outcome = "forbidden";
+            throw e;
+        } catch (Contracts.NotFoundException e) {
+            outcome = "not_found";
+            throw e;
+        } catch (DomainValidationException | Contracts.FieldValidationException e) {
+            outcome = "rejected";
+            throw e;
+        } finally {
+            io.opentelemetry.api.common.Attributes attributes = io.opentelemetry.api.common.Attributes.builder()
+                .put("aggregate.type", request.type()).put("command", request.command()).put("outcome", outcome).build();
+            io.opentelemetry.api.metrics.Meter meter = io.opentelemetry.api.GlobalOpenTelemetry.getMeter("ghk.runtime");
+            meter.counterBuilder("ghk.commands").setUnit("{command}").setDescription("Commands handled, by aggregate type, command and outcome").build().add(1, attributes);
+            meter.histogramBuilder("ghk.command.duration").setUnit("s").setDescription("Time to handle a command")
+                .setExplicitBucketBoundariesAdvice(List.of(0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0)).build().record((System.nanoTime() - started) / 1e9, attributes);
+        }
+    }
+
+    private Result run(Request request) throws SQLException {
         if (request.tenantId() == null || request.tenantId().isBlank()) throw new DomainValidationException("tenantId is required");
         Contracts.OperationContract op = Contracts.command(request.type(), request.command());
         Contracts.authorize(op, request.caller(), request.type() + "." + request.command());
@@ -83,6 +113,7 @@ public class CommandService {
         Map<String, Object> payload = new LinkedHashMap<>();
         if (request.payload() != null) request.payload().forEach((k, v) -> { if (!k.startsWith("_")) payload.put(k, v); });
         Contracts.validate(op, payload);
+        Contracts.normalizeMoney(op, payload);
         Request req = new Request(request.tenantId(), request.aggregateId(), request.command(), payload, request.idempotencyKey(), request.traceparent(), request.aggregateType(), request.caller());
         Context parent = Telemetry.contextFrom(req.traceparent());
         Span span = Telemetry.tracer().spanBuilder("PaymentExecution." + req.command()).setParent(parent).setSpanKind(SpanKind.INTERNAL)
@@ -127,7 +158,8 @@ public class CommandService {
         String state = null;
         long version = 0;
         String dataJson = "{}";
-        try (PreparedStatement ps = conn.prepareStatement("SELECT state, version, data FROM " + s + ".ghk_aggregates WHERE tenant_id = ? AND aggregate_type = ? AND id = ? FOR UPDATE")) {
+        String ownerId = null;
+        try (PreparedStatement ps = conn.prepareStatement("SELECT state, version, data, owner_id FROM " + s + ".ghk_aggregates WHERE tenant_id = ? AND aggregate_type = ? AND id = ? FOR UPDATE")) {
             ps.setString(1, req.tenantId());
             ps.setString(2, type);
             ps.setString(3, req.aggregateId());
@@ -136,12 +168,18 @@ public class CommandService {
                     state = rs.getString(1);
                     version = rs.getLong(2);
                     dataJson = rs.getString(3);
+                    ownerId = rs.getString(4);
                 }
             }
         }
+        // BOLA: another owner's aggregate does not exist for this caller (404, not 403: its existence is not revealed).
+        String scope = Contracts.ownerScope(type, req.caller());
+        boolean limited = !Contracts.ANY_OWNER.equals(scope);
+        if (state != null && limited && (scope == null || !scope.equals(ownerId))) throw new Contracts.NotFoundException(type + " " + req.aggregateId() + " was not found");
+        if (state == null && limited && scope == null) throw new Contracts.ForbiddenException(type + " needs a token with a subject (sub) to own what it creates");
         // Secrets (a password, a reset token) are validated, never stored: not in the read model, not in the event.
         Map<String, Object> payload = new LinkedHashMap<>();
-        if (req.payload() != null) req.payload().forEach((k, v) -> { if (!Contracts.SECRET.matcher(k).matches()) payload.put(k, v); });
+        if (req.payload() != null) req.payload().forEach((k, v) -> { if (!Contracts.SECRET.matcher(k).matches() && !Contracts.isSensitive(type, k)) payload.put(k, v); });
         Applied applied = switch (type) {
             case "PaymentExecution" -> applyPaymentExecution(req.aggregateId(), state, version, req.command(), payload);
             default -> throw new DomainValidationException("Unknown aggregate type " + type);
@@ -149,10 +187,20 @@ public class CommandService {
         // The read model: the fields the commands wrote, the last value of each.
         Map<String, Object> data = AccountService.parseData(dataJson);
         data.putAll(payload);
+        // The owner is set once, when the aggregate is created: the caller, or the payload's owner field when a bypass
+        // role (a teller) creates it for a customer. Its field in the read model always names it.
+        Contracts.AggregateContract contract = Contracts.ALL.get(type);
+        String ownerField = contract == null ? null : contract.owner();
+        String owner = ownerId;
+        if (state == null && ownerField != null) {
+            Object given = payload.get(ownerField);
+            owner = limited ? scope : given != null && !"".equals(given) ? String.valueOf(given) : req.caller() == null ? null : req.caller().subject();
+        }
+        if (ownerField != null && owner != null) data.put(ownerField, owner);
         Contracts.OperationContract op = Contracts.command(type, req.command());
-        update(conn, "INSERT INTO " + s + ".ghk_aggregates (tenant_id, aggregate_type, id, state, version, data, deleted) VALUES (?, ?, ?, ?, ?, ?, ?) "
+        update(conn, "INSERT INTO " + s + ".ghk_aggregates (tenant_id, aggregate_type, id, state, version, data, deleted, owner_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
             + "ON CONFLICT (tenant_id, aggregate_type, id) DO UPDATE SET state = EXCLUDED.state, version = EXCLUDED.version, data = EXCLUDED.data, deleted = EXCLUDED.deleted, updated_at = now()",
-            req.tenantId(), type, req.aggregateId(), applied.state(), applied.version(), writeJson(data), op != null && op.deletes());
+            req.tenantId(), type, req.aggregateId(), applied.state(), applied.version(), writeJson(data), op != null && op.deletes(), owner);
         // A command of a role aggregate (assign_docente) gives its role to the user it names, or to the caller.
         Contracts.AggregateContract grantsOf = Contracts.ALL.get(type);
         String role = grantsOf == null ? null : grantsOf.grants().get(req.command());
@@ -195,9 +243,9 @@ public class CommandService {
     }
 
     /** An aggregate as the reads return it: the fields its commands wrote (none starting with _), id, state and version. */
-    private static Map<String, Object> item(String id, String state, long version, String data) {
+    private static Map<String, Object> item(String type, String id, String state, long version, String data) {
         Map<String, Object> item = new LinkedHashMap<>();
-        AccountService.parseData(data).forEach((k, v) -> { if (!k.startsWith("_")) item.put(k, v); });
+        AccountService.parseData(data).forEach((k, v) -> { if (!k.startsWith("_")) item.put(k, Contracts.masked(type, k, v)); });
         item.put("id", id);
         item.put("state", state);
         item.put("version", version);
@@ -219,6 +267,13 @@ public class CommandService {
         int n = Math.min(200, Math.max(1, size));
         StringBuilder where = new StringBuilder("tenant_id = ? AND aggregate_type = ? AND NOT deleted");
         List<Object> args = new java.util.ArrayList<>(List.of(tenantId, aggregateType));
+        // BOLA: a caller limited to its own aggregates lists only those.
+        String scope = Contracts.ownerScope(aggregateType, caller);
+        if (scope == null) return new ListResult(List.of(), p, n, 0);
+        if (!Contracts.ANY_OWNER.equals(scope)) {
+            where.append(" AND owner_id = ?");
+            args.add(scope);
+        }
         if (filters != null) filters.forEach((k, v) -> {
             if (!FIELD.matcher(k).matches() || k.startsWith("_")) return;
             where.append(" AND (data::jsonb ->> ?) = ?");
@@ -239,7 +294,7 @@ public class CommandService {
             try (PreparedStatement ps = conn.prepareStatement("SELECT id, state, version, data" + from + " ORDER BY updated_at DESC, id LIMIT " + n + " OFFSET " + ((p - 1) * n))) {
                 for (int i = 0; i < args.size(); i++) ps.setObject(i + 1, args.get(i));
                 try (ResultSet rs = ps.executeQuery()) {
-                    while (rs.next()) items.add(item(rs.getString(1), rs.getString(2), rs.getLong(3), rs.getString(4)));
+                    while (rs.next()) items.add(item(aggregateType, rs.getString(1), rs.getString(2), rs.getLong(3), rs.getString(4)));
                 }
             }
             return new ListResult(items, p, n, total);
@@ -254,13 +309,18 @@ public class CommandService {
     public Optional<Map<String, Object>> get(String tenantId, String aggregateType, String aggregateId, Contracts.Caller caller) throws SQLException {
         Contracts.AggregateContract contract = Contracts.ALL.get(aggregateType);
         if (contract != null) Contracts.authorize(contract.get(), caller, aggregateType + ".get");
+        // BOLA: another owner's aggregate is not found.
+        String scope = Contracts.ownerScope(aggregateType, caller);
+        if (scope == null) return Optional.empty();
+        boolean limited = !Contracts.ANY_OWNER.equals(scope);
         try (Connection conn = connections.open();
-             PreparedStatement ps = conn.prepareStatement("SELECT id, state, version, data FROM " + s + ".ghk_aggregates WHERE tenant_id = ? AND aggregate_type = ? AND id = ? AND NOT deleted")) {
+             PreparedStatement ps = conn.prepareStatement("SELECT id, state, version, data FROM " + s + ".ghk_aggregates WHERE tenant_id = ? AND aggregate_type = ? AND id = ? AND NOT deleted" + (limited ? " AND owner_id = ?" : ""))) {
             ps.setString(1, tenantId);
             ps.setString(2, aggregateType);
             ps.setString(3, aggregateId);
+            if (limited) ps.setString(4, scope);
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? Optional.of(item(rs.getString(1), rs.getString(2), rs.getLong(3), rs.getString(4))) : Optional.empty();
+                return rs.next() ? Optional.of(item(aggregateType, rs.getString(1), rs.getString(2), rs.getLong(3), rs.getString(4))) : Optional.empty();
             }
         }
     }

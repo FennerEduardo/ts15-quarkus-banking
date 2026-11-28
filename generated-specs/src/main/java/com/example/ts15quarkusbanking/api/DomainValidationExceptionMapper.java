@@ -1,17 +1,20 @@
 package com.example.ts15quarkusbanking.api;
 
+import com.example.ts15quarkusbanking.auth.TenantContext;
 import com.example.ts15quarkusbanking.domain.DomainValidationException;
-import jakarta.ws.rs.core.MediaType;
+import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
-import java.util.Map;
 
-/** Domain rule violations are 422 Unprocessable Entity. */
+/** Domain rule violations are 422 Unprocessable Content (DOMAIN_RULE). */
 @Provider
 public class DomainValidationExceptionMapper implements ExceptionMapper<DomainValidationException> {
+    @Inject
+    TenantContext request;
+
     @Override
     public Response toResponse(DomainValidationException e) {
-        return Response.status(422).type(MediaType.APPLICATION_JSON).entity(Map.of("detail", String.valueOf(e.getMessage()))).build();
+        return ContractExceptionMappers.problem(request, 422, String.valueOf(e.getMessage()), "DOMAIN_RULE", null);
     }
 }

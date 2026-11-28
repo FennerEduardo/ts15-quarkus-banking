@@ -40,4 +40,21 @@ public class TenantContext {
     public boolean anonymous() {
         return anonymous;
     }
+
+    private String path;
+    private String traceparent;
+
+    /** The request's path and W3C traceparent, for the error bodies (instance, traceId). */
+    void request(String path, String traceparent) {
+        this.path = path;
+        this.traceparent = traceparent;
+    }
+
+    public String path() {
+        return path;
+    }
+
+    public String traceparent() {
+        return traceparent;
+    }
 }

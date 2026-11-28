@@ -46,6 +46,8 @@ class RuntimeIntegrationTest {
     private static final List<String> REQUIRED = List.of();
     private static final List<String> ROLES = List.of();
     private static final InMemorySpanExporter EXPORTER = InMemorySpanExporter.create();
+    // The RED metrics of the commands (K-11).
+    private static final io.opentelemetry.sdk.testing.exporter.InMemoryMetricReader METRICS = io.opentelemetry.sdk.testing.exporter.InMemoryMetricReader.create();
     private static ConnectionFactory connections;
     private static Broker broker;
     private String schema;
@@ -56,7 +58,8 @@ class RuntimeIntegrationTest {
         String dbUrl = System.getenv("DATABASE_URL");
         if (dbUrl == null || !Broker.configured()) throw new IllegalStateException("Integration tests need DATABASE_URL and the broker variables (see docs/RUNTIME-KERNEL.md).");
         GlobalOpenTelemetry.resetForTest();
-        OpenTelemetrySdk.builder().setTracerProvider(SdkTracerProvider.builder().addSpanProcessor(SimpleSpanProcessor.create(EXPORTER)).build()).buildAndRegisterGlobal();
+        OpenTelemetrySdk.builder().setTracerProvider(SdkTracerProvider.builder().addSpanProcessor(SimpleSpanProcessor.create(EXPORTER)).build())
+            .setMeterProvider(io.opentelemetry.sdk.metrics.SdkMeterProvider.builder().registerMetricReader(METRICS).build()).buildAndRegisterGlobal();
         connections = ConnectionFactory.fromUrl(dbUrl);
         broker = Broker.fromEnv();
     }
@@ -183,15 +186,28 @@ class RuntimeIntegrationTest {
     }
 
     @Test
+    void recordsTheRedMetricsOfTheCommands() throws Exception {
+        var service = new CommandService(connections, schema);
+        service.handle(new CommandService.Request("metrics", "m-" + UUID.randomUUID(), COMMAND, PAYLOAD));
+        assertThrows(RuntimeException.class, () -> service.handle(new CommandService.Request("metrics", "m-" + UUID.randomUUID(), "no_such_command")));
+        var all = METRICS.collectAllMetrics();
+        var outcomes = all.stream().filter(x -> x.getName().equals("ghk.commands"))
+            .flatMap(x -> x.getLongSumData().getPoints().stream())
+            .map(p -> p.getAttributes().get(io.opentelemetry.api.common.AttributeKey.stringKey("outcome"))).toList();
+        assertTrue(outcomes.contains("created") && outcomes.contains("rejected"), outcomes.toString());
+        assertTrue(all.stream().anyMatch(x -> x.getName().equals("ghk.command.duration") && x.getUnit().equals("s")));
+    }
+
+    @Test
     void it8ReadsReturnWhatCommandsWroteAndFieldsAndRolesAreEnforced() throws Exception {
         var service = new CommandService(connections, schema);
         service.handle(new CommandService.Request("t1", "read-1", COMMAND, PAYLOAD));
         Map<String, Object> item = service.get("t1", "PaymentExecution", "read-1").orElseThrow();
         assertEquals("read-1", item.get("id"));
-        for (var e : PAYLOAD.entrySet()) {
-            if (Contracts.SECRET.matcher(e.getKey()).matches()) assertTrue(!item.containsKey(e.getKey()));
-            else if (!List.of("id", "state", "version").contains(e.getKey())) assertEquals(String.valueOf(e.getValue()), String.valueOf(item.get(e.getKey())));
-        }
+        // What the reads return: no secret nor sensitive field, the masked ones masked (K-07).
+        Map<?, ?> visible = new com.fasterxml.jackson.databind.ObjectMapper().readValue("{}", Map.class);
+        for (var e : visible.entrySet()) assertEquals(String.valueOf(e.getValue()), String.valueOf(item.get(String.valueOf(e.getKey()))));
+        for (String k : PAYLOAD.keySet()) if (!visible.containsKey(k) && !List.of("id", "state", "version").contains(k)) assertTrue(!item.containsKey(k), k);
         assertTrue(service.list("t1", "PaymentExecution", Map.of(), 1, 200).items().stream().anyMatch(i -> "read-1".equals(i.get("id"))));
         assertEquals(0L, service.list("t2", "PaymentExecution", Map.of(), 1, 20).total());
         assertTrue(service.get("t2", "PaymentExecution", "read-1").isEmpty());
@@ -202,7 +218,7 @@ class RuntimeIntegrationTest {
         }
         if (!ROLES.isEmpty()) {
             assertThrows(Contracts.ForbiddenException.class, () -> service.handle(new CommandService.Request("t1", "read-3", COMMAND, PAYLOAD, null, null, null, new Contracts.Caller(null, List.of(), List.of()))));
-            service.handle(new CommandService.Request("t1", "read-3", COMMAND, PAYLOAD, null, null, null, new Contracts.Caller(null, List.of(ROLES.get(0)), List.of())));
+            service.handle(new CommandService.Request("t1", "read-3", COMMAND, PAYLOAD, null, null, null, new Contracts.Caller("u1", List.of(ROLES.get(0)), List.of())));
         }
     }
 

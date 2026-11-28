@@ -42,13 +42,17 @@ public class PaymentExecutionResource {
         Map<String, Object> payload
     ) throws SQLException {
         CommandService.Result result = commands.handle(new CommandService.Request(tenant.tenantId(), id, command, payload == null ? Map.of() : payload, idempotencyKey, traceparent, "PaymentExecution", tenant.caller()));
+        // RFC 9457: a request still in progress is a problem, not a command result.
+        if ("in-progress".equals(result.status()) && Problems.problem()) {
+            return ContractExceptionMappers.problem(tenant, 409, "A request with this Idempotency-Key is still in progress", "IDEMPOTENCY_IN_PROGRESS", null);
+        }
         return Response.status(STATUS.getOrDefault(result.status(), 200)).entity(result).build();
     }
 
     /** The tenant's Ejecución de pagos entre cuentas (BIAN Payment Execution) aggregates (?field=value&page=&size=: the List queries of the feature). */
     @GET
     public Object list(@Context UriInfo uri) throws SQLException {
-        if (tenant.anonymous() && !false) return UNAUTHORIZED.get();
+        if (tenant.anonymous() && !false) return unauthorized();
         Map<String, String> filters = new HashMap<>();
         uri.getQueryParameters().forEach((k, v) -> { if (!k.equals("page") && !k.equals("size") && !v.isEmpty()) filters.put(k, v.get(0)); });
         int page = parse(uri.getQueryParameters().getFirst("page"), 1);
@@ -60,13 +64,15 @@ public class PaymentExecutionResource {
     @GET
     @Path("/{id}")
     public Response get(@PathParam("id") String id) throws SQLException {
-        if (tenant.anonymous() && !false) return UNAUTHORIZED.get();
+        if (tenant.anonymous() && !false) return unauthorized();
         return commands.get(tenant.tenantId(), "PaymentExecution", id, tenant.caller())
             .map(item -> Response.ok(item).build())
-            .orElseGet(() -> Response.status(404).entity(Map.of("detail", "PaymentExecution " + id + " was not found")).build());
+            .orElseGet(() -> ContractExceptionMappers.problem(tenant, 404, "PaymentExecution " + id + " was not found", "NOT_FOUND", null));
     }
 
-    private static final java.util.function.Supplier<Response> UNAUTHORIZED = () -> Response.status(401).entity(Map.of("detail", "A valid bearer token with a tenant is required")).build();
+    private Response unauthorized() {
+        return ContractExceptionMappers.problem(tenant, 401, "A valid bearer token with a tenant is required", "UNAUTHENTICATED", null);
+    }
 
     private static int parse(String value, int fallback) {
         try {
