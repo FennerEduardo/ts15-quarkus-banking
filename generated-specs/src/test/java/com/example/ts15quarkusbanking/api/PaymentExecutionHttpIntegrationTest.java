@@ -99,6 +99,51 @@ class PaymentExecutionHttpIntegrationTest {
         assertEquals(403, res.statusCode());
     }
 
+    @Test
+    void answersErrorsAsRfc9457ProblemDetails() throws Exception {
+        Map<String, String> auth = Map.of("Authorization", bearer(Map.of(JwtTenantFilter.TENANT_CLAIM, "acme")));
+        String path = "/api/v1/payment-execution/" + UUID.randomUUID() + "/execute_payment";
+        assertProblem(post(path, Map.of()), 401, "UNAUTHENTICATED");
+        Map<String, String> traced = Map.of("Authorization", auth.get("Authorization"), "traceparent", "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01");
+        Map<?, ?> domain = assertProblem(post("/api/v1/payment-execution/" + UUID.randomUUID() + "/no_such_command", traced), 422, "DOMAIN_RULE");
+        assertEquals("0af7651916cd43dd8448eb211c80319c", domain.get("traceId"));
+        if (!REQUIRED.isEmpty()) {
+            Map<?, ?> invalid = assertProblem(post(path, auth, "{}"), 422, "VALIDATION");
+            assertTrue(String.valueOf(invalid.get("errors")).contains(REQUIRED.get(0)), String.valueOf(invalid));
+        }
+        assertProblem(get("/api/v1/payment-execution/" + UUID.randomUUID(), auth), 404, "NOT_FOUND");
+    }
+
+    private static Map<?, ?> assertProblem(HttpResponse<String> res, int status, String code) throws Exception {
+        assertEquals(status, res.statusCode(), res.body());
+        assertTrue(res.headers().firstValue("Content-Type").orElse("").startsWith("application/problem+json"), res.headers().map().toString());
+        Map<?, ?> body = new com.fasterxml.jackson.databind.ObjectMapper().readValue(res.body(), Map.class);
+        assertEquals(status, ((Number) body.get("status")).intValue(), res.body());
+        assertEquals(code, body.get("code"), res.body());
+        assertTrue(body.get("type") instanceof String && body.get("title") instanceof String && body.get("instance") instanceof String, res.body());
+        return body;
+    }
+
+    @Test
+    void limitsEachCallerAndAnswers429WithRetryAfter() throws Exception {
+        System.setProperty("ghk.rate-limit", "3/m");
+        try {
+            Map<String, String> flood = Map.of("Authorization", bearer(Map.of(JwtTenantFilter.TENANT_CLAIM, "acme", "sub", "flood-" + UUID.randomUUID())));
+            int[] statuses = new int[4];
+            HttpResponse<String> last = null;
+            for (int i = 0; i < 4; i++) {
+                last = post("/api/v1/payment-execution/" + UUID.randomUUID() + "/execute_payment", flood);
+                statuses[i] = last.statusCode();
+            }
+            assertEquals("[202, 202, 202, 429]", java.util.Arrays.toString(statuses));
+            assertTrue(Long.parseLong(last.headers().firstValue("Retry-After").orElse("0")) > 0, last.headers().map().toString());
+            Map<String, String> calm = Map.of("Authorization", bearer(Map.of(JwtTenantFilter.TENANT_CLAIM, "acme", "sub", "calm-" + UUID.randomUUID())));
+            assertEquals(202, post("/api/v1/payment-execution/" + UUID.randomUUID() + "/execute_payment", calm).statusCode());
+        } finally {
+            System.clearProperty("ghk.rate-limit");
+        }
+    }
+
 
 
     @Test

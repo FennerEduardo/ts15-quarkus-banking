@@ -116,9 +116,9 @@
           "401": {
             "description": "Missing or invalid bearer token, or no tenant claim",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -126,9 +126,9 @@
           "403": {
             "description": "The token lacks a role or permission the command requires",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -136,9 +136,9 @@
           "404": {
             "description": "The aggregate belongs to another owner (features with @owner): its existence is not revealed",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -146,9 +146,9 @@
           "409": {
             "description": "A request with the same Idempotency-Key is still in progress",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CommandResult"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -156,10 +156,28 @@
           "422": {
             "description": "Domain validation error (business rule violated or unknown command)",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/Problem"
                 }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller (security.rateLimit); retry after the Retry-After seconds",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the next request is allowed"
               }
             }
           }
@@ -207,15 +225,76 @@
           }
         }
       },
-      "Error": {
+      "Problem": {
         "type": "object",
+        "description": "RFC 9457 Problem Details. `code` is stable across the generated stacks; `errors` lists the broken field rules of a 422.",
         "required": [
-          "detail"
+          "type",
+          "title",
+          "status",
+          "code"
         ],
         "properties": {
-          "detail": {
+          "type": {
             "type": "string",
-            "description": "Human-readable reason (domain rule, missing tenant, ...)"
+            "description": "Problem type URI (about:blank, or api.errorTypeBase/<code>)"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "description": "Path of the request"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "BAD_REQUEST",
+              "UNAUTHENTICATED",
+              "FORBIDDEN",
+              "NOT_FOUND",
+              "CONFLICT",
+              "IDEMPOTENCY_IN_PROGRESS",
+              "VALIDATION",
+              "DOMAIN_RULE",
+              "RATE_LIMITED",
+              "INTERNAL",
+              "UPSTREAM_ERROR",
+              "UNAVAILABLE",
+              "UPSTREAM_TIMEOUT"
+            ]
+          },
+          "traceId": {
+            "type": "string",
+            "description": "W3C trace id of the request, when it carried a traceparent"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "field",
+                "rule",
+                "message"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "rule": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }

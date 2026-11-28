@@ -20,5 +20,16 @@
   "outputDir": "./generated-specs",
   "industry": {
     "id": "banking"
+  },
+  "api": {
+    "errors": "problem"
+  },
+  "security": {
+    "rateLimit": {
+      "default": "120/m",
+      "perCommand": {
+        "ExecutePayment": "30/m"
+      }
+    }
   }
 }

@@ -65,4 +65,17 @@ public final class ContractExceptionMappers {
             return problem(request, 409, String.valueOf(e.getMessage()), "CONFLICT", null);
         }
     }
+
+    /** JAX-RS errors (unknown route, wrong method, malformed body...) keep their status, as problems. */
+    @Provider
+    public static class Http implements ExceptionMapper<jakarta.ws.rs.WebApplicationException> {
+        @Inject
+        TenantContext request;
+
+        @Override
+        public Response toResponse(jakarta.ws.rs.WebApplicationException e) {
+            int status = e.getResponse().getStatus();
+            return problem(request, status, status == 400 ? "The request body is not valid JSON" : String.valueOf(e.getMessage()), null, null);
+        }
+    }
 }

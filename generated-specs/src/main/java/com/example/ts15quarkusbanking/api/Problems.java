@@ -6,12 +6,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Error bodies of the service (gherkin-ai.config.json api.errors = "legacy").
+ * Error bodies of the service (gherkin-ai.config.json api.errors = "problem").
  * problem: RFC 9457, application/problem+json: { type, title, status, detail, instance, code, traceId?, errors? }.
  * legacy: application/json: { detail, errors? }.
  */
 public final class Problems {
-    public static final String STYLE = "legacy";
+    public static final String STYLE = "problem";
     public static final String PROBLEM_CONTENT_TYPE = "application/problem+json";
     private static final String TYPE_BASE = "";
     private static final Map<Integer, String> TITLES = Map.ofEntries(Map.entry(400, "Bad Request"), Map.entry(401, "Unauthorized"), Map.entry(403, "Forbidden"), Map.entry(404, "Not Found"), Map.entry(409, "Conflict"), Map.entry(412, "Precondition Failed"), Map.entry(422, "Unprocessable Content"), Map.entry(428, "Precondition Required"), Map.entry(429, "Too Many Requests"), Map.entry(500, "Internal Server Error"), Map.entry(502, "Bad Gateway"), Map.entry(503, "Service Unavailable"), Map.entry(504, "Gateway Timeout"));
