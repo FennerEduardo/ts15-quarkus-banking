@@ -1,13 +1,13 @@
 {
   "version": "2",
-  "cliVersion": "3.6.0",
+  "cliVersion": "3.7.0",
   "features": {
     "features/payment_execution.feature": {
       "checksum": "ab187c4d1b1552ef9f953fa41b4c0e77707fec7efc471c9444fd4856de2227f4",
       "contracts": {
-        "contracts/payment-execution/ADR-PaymentExecution.md": "c883902e9d7457f85a8f0ea368b0fa7a5d54f4e6f9927dae8f95238a856be514",
-        "contracts/payment-execution/openapi.json": "165df21300a58d1503efc8aa00cb6802a7018dfa97e84e6989dcaccc52beb911",
-        "openapi.json": "7897134fb03fe9005e1458a800252ea16bee5fe535640cf3d5dbe71639cbadd3",
+        "contracts/payment-execution/ADR-PaymentExecution.md": "f27205f40b758f6187f08e0ae1eec6bfaca8e19eca325de5b6b4021a6f0bd5a0",
+        "contracts/payment-execution/openapi.json": "c38ea77702309882f874c3c35e8aa4fc34b44a5a82954d7660754cac98ac230c",
+        "openapi.json": "31a92f137b26eda8cf1e87609c7e73446821e28b387a605b6b57e8015ae61953",
         "contracts/payment-execution/asyncapi.json": "fc2a0159d3a9fdf6859f4b916f38fbaf974a103a9a6f48d49a2e62173e9a84da",
         "asyncapi.json": "0474b50d8f4a8428a605179ff2a4c6e346ba5f45591258628082cc4b3a1281f0"
       }
@@ -31,9 +31,9 @@
     {
       "filePath": "ADR-001-architecture-decisions.md",
       "type": "other",
-      "checksum": "c883902e9d7457f85a8f0ea368b0fa7a5d54f4e6f9927dae8f95238a856be514",
+      "checksum": "f27205f40b758f6187f08e0ae1eec6bfaca8e19eca325de5b6b4021a6f0bd5a0",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-10-25T05:49:58.175Z"
+      "generatedAt": "2026-12-01T23:28:00.501Z"
     },
     {
       "filePath": "asyncapi.json",
@@ -52,9 +52,9 @@
     {
       "filePath": "contracts/payment-execution/ADR-PaymentExecution.md",
       "type": "other",
-      "checksum": "c883902e9d7457f85a8f0ea368b0fa7a5d54f4e6f9927dae8f95238a856be514",
+      "checksum": "f27205f40b758f6187f08e0ae1eec6bfaca8e19eca325de5b6b4021a6f0bd5a0",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-10-25T05:49:58.175Z"
+      "generatedAt": "2026-12-01T23:28:00.501Z"
     },
     {
       "filePath": "contracts/payment-execution/asyncapi.json",
@@ -66,16 +66,16 @@
     {
       "filePath": "contracts/payment-execution/openapi.json",
       "type": "openapi",
-      "checksum": "165df21300a58d1503efc8aa00cb6802a7018dfa97e84e6989dcaccc52beb911",
+      "checksum": "c38ea77702309882f874c3c35e8aa4fc34b44a5a82954d7660754cac98ac230c",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-11-28T09:58:05.398Z"
+      "generatedAt": "2026-12-01T23:28:00.501Z"
     },
     {
       "filePath": "docker-compose.yml",
       "type": "config",
-      "checksum": "5e352ab20e9bab6460302351fabcf1c7ff4f7861b67cfed590bdc45d6da92c20",
+      "checksum": "c33d492d0e0f3c2d058d28a36480ea653785685060e142f87f5cde5a2a759502",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-10-25T05:49:58.175Z"
+      "generatedAt": "2026-12-01T23:28:00.501Z"
     },
     {
       "filePath": "Dockerfile",
@@ -101,9 +101,9 @@
     {
       "filePath": "openapi.json",
       "type": "openapi",
-      "checksum": "7897134fb03fe9005e1458a800252ea16bee5fe535640cf3d5dbe71639cbadd3",
+      "checksum": "31a92f137b26eda8cf1e87609c7e73446821e28b387a605b6b57e8015ae61953",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-11-28T09:58:05.398Z"
+      "generatedAt": "2026-12-01T23:28:00.501Z"
     },
     {
       "filePath": "pom.xml",
@@ -171,9 +171,9 @@
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/api/Problems.java",
       "type": "test",
-      "checksum": "fae1b5e4fb963592e3cbd19e518314af71251afb9b7139cfaa2e38b81e772d6c",
+      "checksum": "a36111d2d7a029a688d7103e713c21b0e70f4d8210a42d47785c86f41979b10f",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-11-28T09:58:05.398Z"
+      "generatedAt": "2026-12-01T23:28:00.501Z"
     },
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/application/dto/IdempotenciaDTO.java",

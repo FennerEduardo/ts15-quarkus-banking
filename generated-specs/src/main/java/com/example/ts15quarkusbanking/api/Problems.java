@@ -15,7 +15,7 @@ public final class Problems {
     public static final String PROBLEM_CONTENT_TYPE = "application/problem+json";
     private static final String TYPE_BASE = "";
     private static final Map<Integer, String> TITLES = Map.ofEntries(Map.entry(400, "Bad Request"), Map.entry(401, "Unauthorized"), Map.entry(403, "Forbidden"), Map.entry(404, "Not Found"), Map.entry(409, "Conflict"), Map.entry(412, "Precondition Failed"), Map.entry(422, "Unprocessable Content"), Map.entry(428, "Precondition Required"), Map.entry(429, "Too Many Requests"), Map.entry(500, "Internal Server Error"), Map.entry(502, "Bad Gateway"), Map.entry(503, "Service Unavailable"), Map.entry(504, "Gateway Timeout"));
-    private static final Map<Integer, String> CODES = Map.ofEntries(Map.entry(400, "BAD_REQUEST"), Map.entry(401, "UNAUTHENTICATED"), Map.entry(403, "FORBIDDEN"), Map.entry(404, "NOT_FOUND"), Map.entry(409, "CONFLICT"), Map.entry(422, "DOMAIN_RULE"), Map.entry(429, "RATE_LIMITED"), Map.entry(500, "INTERNAL"), Map.entry(502, "UPSTREAM_ERROR"), Map.entry(503, "UNAVAILABLE"), Map.entry(504, "UPSTREAM_TIMEOUT"));
+    private static final Map<Integer, String> CODES = Map.ofEntries(Map.entry(400, "BAD_REQUEST"), Map.entry(401, "UNAUTHENTICATED"), Map.entry(403, "FORBIDDEN"), Map.entry(404, "NOT_FOUND"), Map.entry(409, "CONFLICT"), Map.entry(412, "PRECONDITION_FAILED"), Map.entry(422, "DOMAIN_RULE"), Map.entry(428, "PRECONDITION_REQUIRED"), Map.entry(429, "RATE_LIMITED"), Map.entry(500, "INTERNAL"), Map.entry(502, "UPSTREAM_ERROR"), Map.entry(503, "UNAVAILABLE"), Map.entry(504, "UPSTREAM_TIMEOUT"));
     private static final Pattern TRACEPARENT = Pattern.compile("^[0-9a-f]{2}-([0-9a-f]{32})-[0-9a-f]{16}-[0-9a-f]{2}$", Pattern.CASE_INSENSITIVE);
 
     private Problems() {}

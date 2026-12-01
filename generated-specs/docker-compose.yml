@@ -23,7 +23,7 @@ services:
 
   # Database Service (postgresql)
   postgresql:
-    image: postgres:16-alpine
+    image: postgres:17-alpine
     container_name: ts15-quarkus-banking-db
     restart: always
     environment:

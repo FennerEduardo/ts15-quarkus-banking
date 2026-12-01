@@ -11,9 +11,9 @@ Project requiring structured implementation matching Gherkin specification.
 - **Primary Backend Language**: java
 - **Backend Framework**: quarkus (Java 21 (Quarkus 3.40.1 LTS))
 - **ORM / Persistence**: jdbc (JDBC (runtime kernel) on io.quarkus:quarkus-agroal)
-- **Validation**: jakarta-validation (jakarta.validation:jakarta.validation-api:3.0.2)
+- **Validation**: jakarta-validation (jakarta.validation:jakarta.validation-api:3.1.0)
 - **Authentication**: jwt-bcrypt (bcrypt cost factor 12, JWT TTL 3600s)
-- **Backend Testing Framework**: junit (org.junit.jupiter:junit-jupiter:5.10.2)
+- **Backend Testing Framework**: junit (org.junit.jupiter:junit-jupiter (BOM))
 
 ## Prohibited Layer Dependencies
 Domain core must NOT import:
