@@ -108,9 +108,9 @@
     {
       "filePath": "pom.xml",
       "type": "config",
-      "checksum": "662bf102a2b6d6b17be518de5101bd121638f1df4fb3b96ecc0f40b108bc7ce5",
+      "checksum": "0ca8b201adc8374bca280e42a195f1b5c2087f5c1337ace3780675c4980056fa",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-11-26T12:43:12.579Z"
+      "generatedAt": "2026-12-08T17:43:47.730Z"
     },
     {
       "filePath": "prompts/backend-agent.md",
@@ -143,9 +143,9 @@
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/api/ContractExceptionMappers.java",
       "type": "test",
-      "checksum": "edbcca800ae31eed42f9145fce4a3f2fed079bf1dfcdfd202b17a2d07ffab4a8",
+      "checksum": "5d3c7130cdc7c7c028e5488a2389eeabc13adf0f3ad4d8ff893f8bec1cd240d5",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-11-28T09:58:05.398Z"
+      "generatedAt": "2026-12-08T17:43:47.730Z"
     },
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/api/DomainValidationExceptionMapper.java",
@@ -295,13 +295,6 @@
       "generatedAt": "2026-11-28T09:57:34.244Z"
     },
     {
-      "filePath": "src/main/java/com/example/ts15quarkusbanking/runtime/AccountService.java",
-      "type": "test",
-      "checksum": "f9a279272280c5c9409f2771de2b6ce2fc57ab5772e5906bda78f7243fa6688a",
-      "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-11-26T12:43:12.579Z"
-    },
-    {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/runtime/Broker.java",
       "type": "test",
       "checksum": "c353334afc656e468c366c1efb810553647bbec3f29e569215757b611abf94d1",
@@ -318,9 +311,9 @@
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/runtime/CommandService.java",
       "type": "test",
-      "checksum": "2fac655d67f9b6294afbf40be0e9b86c19b8e42278d939a00fd667121bcb6e00",
+      "checksum": "9aa24c2cdb24813edccffd90442a5581efdf3b2b4f72d153e4210b1594cf068d",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-11-28T09:57:34.244Z"
+      "generatedAt": "2026-12-08T17:43:47.730Z"
     },
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/runtime/ConnectionFactory.java",
@@ -402,9 +395,9 @@
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/runtime/RuntimeProducers.java",
       "type": "test",
-      "checksum": "6fbc7c25aad5448fc370493aeb4f424c533101fbebdddba338233e377bcf1bec",
+      "checksum": "8837329d5e110b1027f1031156921ec66d8cc0597514d3f0693773bea02795b7",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-11-26T12:43:12.579Z"
+      "generatedAt": "2026-12-08T17:43:47.730Z"
     },
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/runtime/SagaOrchestrator.java",

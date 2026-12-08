@@ -29,6 +29,15 @@ public class CommandService {
     public static final String DEFAULT_AGGREGATE = "PaymentExecution";
     private static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules();
 
+    /** The fields an aggregate's commands wrote (its data column), as a map: empty when there are none or they do not parse. */
+    static Map<String, Object> parseData(String json) {
+        try {
+            return json == null || json.isBlank() ? new LinkedHashMap<>() : JSON.readValue(json, new com.fasterxml.jackson.core.type.TypeReference<LinkedHashMap<String, Object>>() {});
+        } catch (Exception e) {
+            return new LinkedHashMap<>();
+        }
+    }
+
     /**
      * aggregateType: the feature's aggregate (e.g. "PaymentExecution"); null means DEFAULT_AGGREGATE. caller: the roles and
      * permissions of the token, checked against the command's contract when given.
@@ -185,7 +194,7 @@ public class CommandService {
             default -> throw new DomainValidationException("Unknown aggregate type " + type);
         };
         // The read model: the fields the commands wrote, the last value of each.
-        Map<String, Object> data = AccountService.parseData(dataJson);
+        Map<String, Object> data = parseData(dataJson);
         data.putAll(payload);
         // The owner is set once, when the aggregate is created: the caller, or the payload's owner field when a bypass
         // role (a teller) creates it for a customer. Its field in the read model always names it.
@@ -245,7 +254,7 @@ public class CommandService {
     /** An aggregate as the reads return it: the fields its commands wrote (none starting with _), id, state and version. */
     private static Map<String, Object> item(String type, String id, String state, long version, String data) {
         Map<String, Object> item = new LinkedHashMap<>();
-        AccountService.parseData(data).forEach((k, v) -> { if (!k.startsWith("_")) item.put(k, Contracts.masked(type, k, v)); });
+        parseData(data).forEach((k, v) -> { if (!k.startsWith("_")) item.put(k, Contracts.masked(type, k, v)); });
         item.put("id", id);
         item.put("state", state);
         item.put("version", version);

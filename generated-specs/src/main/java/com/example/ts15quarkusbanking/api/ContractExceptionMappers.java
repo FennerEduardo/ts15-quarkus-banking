@@ -1,7 +1,6 @@
 package com.example.ts15quarkusbanking.api;
 
 import com.example.ts15quarkusbanking.auth.TenantContext;
-import com.example.ts15quarkusbanking.runtime.AccountService;
 import com.example.ts15quarkusbanking.runtime.Contracts;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Response;
@@ -55,16 +54,6 @@ public final class ContractExceptionMappers {
         }
     }
 
-    @Provider
-    public static class Conflict implements ExceptionMapper<AccountService.ConflictException> {
-        @Inject
-        TenantContext request;
-
-        @Override
-        public Response toResponse(AccountService.ConflictException e) {
-            return problem(request, 409, String.valueOf(e.getMessage()), "CONFLICT", null);
-        }
-    }
 
     /** JAX-RS errors (unknown route, wrong method, malformed body...) keep their status, as problems. */
     @Provider
