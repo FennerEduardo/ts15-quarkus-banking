@@ -6,8 +6,8 @@
       "checksum": "ab187c4d1b1552ef9f953fa41b4c0e77707fec7efc471c9444fd4856de2227f4",
       "contracts": {
         "contracts/payment-execution/ADR-PaymentExecution.md": "f27205f40b758f6187f08e0ae1eec6bfaca8e19eca325de5b6b4021a6f0bd5a0",
-        "contracts/payment-execution/openapi.json": "c38ea77702309882f874c3c35e8aa4fc34b44a5a82954d7660754cac98ac230c",
-        "openapi.json": "31a92f137b26eda8cf1e87609c7e73446821e28b387a605b6b57e8015ae61953",
+        "contracts/payment-execution/openapi.json": "6fc680c13e7321f2e8826adaaa5ae7f256e8b8db9ceb0e9190cf88755c444918",
+        "openapi.json": "76082eb06c144c5981c6f0b4e014a3bfa062d90ffafee361e0ca18af33a1315e",
         "contracts/payment-execution/asyncapi.json": "fc2a0159d3a9fdf6859f4b916f38fbaf974a103a9a6f48d49a2e62173e9a84da",
         "asyncapi.json": "0474b50d8f4a8428a605179ff2a4c6e346ba5f45591258628082cc4b3a1281f0"
       }
@@ -66,9 +66,9 @@
     {
       "filePath": "contracts/payment-execution/openapi.json",
       "type": "openapi",
-      "checksum": "c38ea77702309882f874c3c35e8aa4fc34b44a5a82954d7660754cac98ac230c",
+      "checksum": "6fc680c13e7321f2e8826adaaa5ae7f256e8b8db9ceb0e9190cf88755c444918",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-12-01T23:28:00.501Z"
+      "generatedAt": "2026-12-08T06:47:38.697Z"
     },
     {
       "filePath": "docker-compose.yml",
@@ -80,9 +80,9 @@
     {
       "filePath": "Dockerfile",
       "type": "test",
-      "checksum": "c197211d5116b34c1eeef0c87910b33e8d16e9bbe13e9eea80187aefb7bf3675",
+      "checksum": "f81ff5659ee0e8a86923d18580d760511d2f75d8435677c753243e387590288a",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-10-25T05:49:58.175Z"
+      "generatedAt": "2026-12-08T06:47:38.697Z"
     },
     {
       "filePath": "features/payment_execution.feature",
@@ -101,9 +101,9 @@
     {
       "filePath": "openapi.json",
       "type": "openapi",
-      "checksum": "31a92f137b26eda8cf1e87609c7e73446821e28b387a605b6b57e8015ae61953",
+      "checksum": "76082eb06c144c5981c6f0b4e014a3bfa062d90ffafee361e0ca18af33a1315e",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-12-01T23:28:00.501Z"
+      "generatedAt": "2026-12-08T06:47:38.697Z"
     },
     {
       "filePath": "pom.xml",
@@ -164,9 +164,9 @@
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/api/PaymentExecutionResource.java",
       "type": "test",
-      "checksum": "fa25ad80c8f8ecdd444d2355c2b6b8d2c6c74563f82c05119af5383d65931ca8",
+      "checksum": "f424423c59bcf8e25ccb98d1e0e30c4a4dd6c2e3010f0436e97f1e527e1860c1",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-11-28T09:57:34.244Z"
+      "generatedAt": "2026-12-08T06:47:38.697Z"
     },
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/api/Problems.java",
@@ -437,9 +437,9 @@
     {
       "filePath": "src/main/resources/application.properties",
       "type": "test",
-      "checksum": "8ca31f0fdffc28d6ce5b14382e0cea27ae31cfebca06f321895457d045919085",
+      "checksum": "3f513be2128a20476b927da148ea9e5bf0c104d0c6839a67137915670cb510f2",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-10-25T05:49:58.175Z"
+      "generatedAt": "2026-12-08T06:47:38.697Z"
     },
     {
       "filePath": "src/main/resources/META-INF/services/org.eclipse.microprofile.config.spi.ConfigSource",

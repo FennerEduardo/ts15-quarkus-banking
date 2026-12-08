@@ -52,7 +52,7 @@ public class PaymentExecutionResource {
     /** The tenant's Ejecución de pagos entre cuentas (BIAN Payment Execution) aggregates (?field=value&page=&size=: the List queries of the feature). */
     @GET
     public Object list(@Context UriInfo uri) throws SQLException {
-        if (tenant.anonymous() && !false) return unauthorized();
+        if (tenant.anonymous()) return unauthorized();
         Map<String, String> filters = new HashMap<>();
         uri.getQueryParameters().forEach((k, v) -> { if (!k.equals("page") && !k.equals("size") && !v.isEmpty()) filters.put(k, v.get(0)); });
         int page = parse(uri.getQueryParameters().getFirst("page"), 1);
@@ -64,7 +64,7 @@ public class PaymentExecutionResource {
     @GET
     @Path("/{id}")
     public Response get(@PathParam("id") String id) throws SQLException {
-        if (tenant.anonymous() && !false) return unauthorized();
+        if (tenant.anonymous()) return unauthorized();
         return commands.get(tenant.tenantId(), "PaymentExecution", id, tenant.caller())
             .map(item -> Response.ok(item).build())
             .orElseGet(() -> ContractExceptionMappers.problem(tenant, 404, "PaymentExecution " + id + " was not found", "NOT_FOUND", null));
