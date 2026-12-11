@@ -105,7 +105,7 @@ class PaymentExecutionHttpIntegrationTest {
         String path = "/api/v1/payment-execution/" + UUID.randomUUID() + "/execute_payment";
         assertProblem(post(path, Map.of()), 401, "UNAUTHENTICATED");
         Map<String, String> traced = Map.of("Authorization", auth.get("Authorization"), "traceparent", "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01");
-        Map<?, ?> domain = assertProblem(post("/api/v1/payment-execution/" + UUID.randomUUID() + "/no_such_command", traced), 422, "DOMAIN_RULE");
+        Map<?, ?> domain = assertProblem(post("/api/v1/payment-execution/" + UUID.randomUUID() + "/no_such_command", traced), 404, "NOT_FOUND");
         assertEquals("0af7651916cd43dd8448eb211c80319c", domain.get("traceId"));
         if (!REQUIRED.isEmpty()) {
             Map<?, ?> invalid = assertProblem(post(path, auth, "{}"), 422, "VALIDATION");
@@ -176,9 +176,9 @@ class PaymentExecutionHttpIntegrationTest {
     }
 
     @Test
-    void mapsDomainValidationErrorsTo422() throws Exception {
+    void answers404ToAnUnknownCommand() throws Exception {
         String path = "/api/v1/payment-execution/" + UUID.randomUUID() + "/no_such_command";
-        assertEquals(422, post(path, Map.of("Authorization", bearer(Map.of(JwtTenantFilter.TENANT_CLAIM, "acme")))).statusCode());
+        assertEquals(404, post(path, Map.of("Authorization", bearer(Map.of(JwtTenantFilter.TENANT_CLAIM, "acme")))).statusCode());
     }
 
     @Test

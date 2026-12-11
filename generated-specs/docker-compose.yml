@@ -1,4 +1,4 @@
-version: '3.8'
+name: ts15-quarkus-banking
 
 services:
   # Host Environment SDK Isolation Sandbox

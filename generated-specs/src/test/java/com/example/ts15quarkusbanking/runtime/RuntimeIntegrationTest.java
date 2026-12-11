@@ -131,7 +131,7 @@ class RuntimeIntegrationTest {
         assertEquals(1L, service.load("t1", "agg-1").orElseThrow().version());
         assertEquals(1, count("ghk_outbox", "aggregate_id = ?", "agg-1"));
 
-        var failure = assertThrows(DomainValidationException.class,
+        var failure = assertThrows(Contracts.NotFoundException.class,
             () -> service.handle(new CommandService.Request("t1", "agg-2", "no_such_command", Map.of(), "k-fail", null)));
         assertTrue(failure.getMessage().contains("Unknown command"));
         assertTrue(service.load("t1", "agg-2").isEmpty());
@@ -194,7 +194,7 @@ class RuntimeIntegrationTest {
         var outcomes = all.stream().filter(x -> x.getName().equals("ghk.commands"))
             .flatMap(x -> x.getLongSumData().getPoints().stream())
             .map(p -> p.getAttributes().get(io.opentelemetry.api.common.AttributeKey.stringKey("outcome"))).toList();
-        assertTrue(outcomes.contains("created") && outcomes.contains("rejected"), outcomes.toString());
+        assertTrue(outcomes.contains("created") && outcomes.contains("not_found"), outcomes.toString());
         assertTrue(all.stream().anyMatch(x -> x.getName().equals("ghk.command.duration") && x.getUnit().equals("s")));
     }
 

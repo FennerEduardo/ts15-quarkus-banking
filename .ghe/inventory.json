@@ -1,6 +1,6 @@
 {
   "version": "2",
-  "cliVersion": "3.7.0",
+  "cliVersion": "3.8.0",
   "features": {
     "features/payment_execution.feature": {
       "checksum": "ab187c4d1b1552ef9f953fa41b4c0e77707fec7efc471c9444fd4856de2227f4",
@@ -73,9 +73,9 @@
     {
       "filePath": "docker-compose.yml",
       "type": "config",
-      "checksum": "c33d492d0e0f3c2d058d28a36480ea653785685060e142f87f5cde5a2a759502",
+      "checksum": "11aac3b3842407dfa9763639e649accc723c3e497ef69af039c76cbeb9319b4d",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-12-01T23:28:00.501Z"
+      "generatedAt": "2026-12-11T01:43:01.272Z"
     },
     {
       "filePath": "Dockerfile",
@@ -113,32 +113,18 @@
       "generatedAt": "2026-12-08T17:43:47.730Z"
     },
     {
-      "filePath": "prompts/backend-agent.md",
+      "filePath": "prompts/payment-execution/brief.md",
       "type": "prompt",
-      "checksum": "e1d357b23f4fc89f7083e791de07b33b89c3c312fd64b8bbff1ef8a290f8585d",
+      "checksum": "e0dcda8b4ee6b50b17810036e3f7c25d4a4aa434fc6f7b1a9f9036ec0a1377b4",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-10-25T05:49:58.175Z"
-    },
-    {
-      "filePath": "prompts/domain-agent.md",
-      "type": "prompt",
-      "checksum": "fcb70a4685c1a34e490cc2db38814a6b65c22587c8cffa44dbabf78945c8d5e6",
-      "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-10-25T05:49:58.175Z"
-    },
-    {
-      "filePath": "prompts/qa-agent.md",
-      "type": "prompt",
-      "checksum": "9becde5d704357ead9942b0af1d4bd25719c5e48357c497c0ce50ecbf290c451",
-      "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-10-25T05:49:58.175Z"
+      "generatedAt": "2026-12-11T01:43:01.272Z"
     },
     {
       "filePath": "seed.sql",
       "type": "fixture",
-      "checksum": "1c4060cfb29a586ec3e75d957c6b787c66615533e1583fd948977c3e95e316f5",
+      "checksum": "4d403349b9487b7b46ebc19239876cfe5d25dc9fcf42269a0a8f1d395d193ce7",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-10-25T05:49:58.175Z"
+      "generatedAt": "2026-12-11T01:43:01.272Z"
     },
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/api/ContractExceptionMappers.java",
@@ -311,9 +297,9 @@
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/runtime/CommandService.java",
       "type": "test",
-      "checksum": "9aa24c2cdb24813edccffd90442a5581efdf3b2b4f72d153e4210b1594cf068d",
+      "checksum": "2d46105e52f267371ae92bd5ca02b96e43d5386cc39530ff863f8ef329a7412e",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-12-08T17:43:47.730Z"
+      "generatedAt": "2026-12-11T01:43:01.272Z"
     },
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/runtime/ConnectionFactory.java",
@@ -451,9 +437,9 @@
     {
       "filePath": "src/test/java/com/example/ts15quarkusbanking/api/PaymentExecutionHttpIntegrationTest.java",
       "type": "test",
-      "checksum": "7865b46f49af387557d251f3ec1559bec22a48ff26394c313efea957a3469daf",
+      "checksum": "4c5341a589b2c6100d72a085f3781fbf10347b2cb65f9e394bbe6c2ccbbb1603",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-11-28T09:58:05.398Z"
+      "generatedAt": "2026-12-11T01:43:01.272Z"
     },
     {
       "filePath": "src/test/java/com/example/ts15quarkusbanking/bdd/EjecucionDePagosEntreCuentasBianPaymentExecutionSteps.java",
@@ -500,9 +486,9 @@
     {
       "filePath": "src/test/java/com/example/ts15quarkusbanking/runtime/RuntimeIntegrationTest.java",
       "type": "test",
-      "checksum": "e8eebb173a871511a8d45919c1742708b165b21b02600577330f6547250bb557",
+      "checksum": "b178520f37788e845151fc538a46787103f395127a51c8892de5a2adc7c5cf79",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-11-28T09:57:34.244Z"
+      "generatedAt": "2026-12-11T01:43:01.272Z"
     }
   ],
   "executions": []
