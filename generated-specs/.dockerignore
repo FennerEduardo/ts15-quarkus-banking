@@ -1,5 +1,7 @@
 .git
+.ghk
 .ghe
+.gherkin-ai
 .env
 .env.*
 !.env.example

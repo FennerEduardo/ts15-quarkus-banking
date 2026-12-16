@@ -1,8 +1,4 @@
 # gherkin-ai CLI Logs, Telemetry & Secrets
-.ghe/*
-!.ghe/inventory.json
-.gherkin-ai/*
-!.gherkin-ai/constitution.yaml
 *.log
 *.jsonl
 telemetry.jsonl
@@ -33,3 +29,17 @@ dist/
 # OS Files
 .DS_Store
 Thumbs.db
+
+# gherkin-ai CLI Logs, Telemetry & Secrets
+.ghk/*
+!.ghk/constitution.yaml
+!.ghk/policies/
+!.ghk/templates/
+!.ghk/evaluations/
+!.ghk/capabilities.yaml
+!.ghk/plugins.lock
+!.ghk/migration.json
+!.ghk/baselines.json
+!.ghk/state/
+.ghk/state/*
+!.ghk/state/inventory.json

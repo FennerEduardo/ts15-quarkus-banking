@@ -40,7 +40,7 @@ If one of them fails, its output names the scenario, file or route; fix that and
 ## Rules that apply
 
 - Queries are parameterized and secrets come from the environment (`.env.example` lists them): SQL built from strings and committed secrets are what the security gates reject first.
-- The organization's constitution (`.gherkin-ai/constitution.yaml`), checked by `ghk validate`:
+- The organization's constitution (`.ghk/constitution.yaml`), checked by `ghk validate`:
   - required: CQRS for complex domain logic
   - required: Ports and Adapters (Hexagonal) for external dependencies
   - not allowed: Direct database queries from Controllers
@@ -65,7 +65,7 @@ Rules of this industry (its reviewers and the industry lint rules check them):
 Vocabulary: Debtor (not "payer"/"sender"/"ordenante"); Creditor (not "payee"/"receiver"/"beneficiario"); Customer Agreement (not "contract"/"contrato").
 
 Compliance reminders (engineering guidance, not certification): PCI DSS (card data); SOX (financial reporting controls); PSD2 / Open Banking (strong customer authentication); AML / KYC.
-Full rules, glossary and sources: @.ghe/industry-context.md
+Full rules, glossary and sources: @.ghk/state/industry-context.md
 
 ## Deployment readiness
 
@@ -80,7 +80,7 @@ The deployment pipeline, its probes and rolling updates rely on these:
 - Database changes must be backward compatible with the previous release (expand, then contract): both versions run side by side during a deployment.
 - Do not change Dockerfile, .dockerignore or deploy/** without human approval (agent firewall); the image must stay multi-stage and non-root.
 
-Full context and checklist: .ghe/deployment-context.md
+Full context and checklist: .ghk/state/deployment-context.md
 
 ## Planning the work
 

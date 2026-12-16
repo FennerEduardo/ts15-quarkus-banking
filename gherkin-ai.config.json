@@ -1,5 +1,5 @@
 {
-  "$schema": "https://unpkg.com/gherkin-ai/schemas/config.schema.json",
+  "$schema": "https://unpkg.com/gherkin-ai@3.8/schemas/config.schema.json",
   "projectName": "ts15-quarkus-banking",
   "architecture": "hexagonal",
   "stack": {

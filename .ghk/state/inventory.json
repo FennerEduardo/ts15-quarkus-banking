@@ -1,4 +1,5 @@
 {
+  "$schema": "https://unpkg.com/gherkin-ai@3.8/schemas/state/inventory.schema.json",
   "version": "2",
   "cliVersion": "3.8.0",
   "features": {
@@ -17,9 +18,9 @@
     {
       "filePath": ".dockerignore",
       "type": "test",
-      "checksum": "e017cb79f67ece5011e46bcfeb6958bf53f64cb2159ec6bd92283a37c9e71de2",
+      "checksum": "3ab95699f5d696b274635661988a00515fcd62ca1af8a2df71823032ca3ec9b7",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-10-25T05:49:58.175Z"
+      "generatedAt": "2026-12-16T03:44:40.746Z"
     },
     {
       "filePath": ".env.example",
@@ -115,9 +116,9 @@
     {
       "filePath": "prompts/payment-execution/brief.md",
       "type": "prompt",
-      "checksum": "e0dcda8b4ee6b50b17810036e3f7c25d4a4aa434fc6f7b1a9f9036ec0a1377b4",
+      "checksum": "bef41b98fda961137a12e6fe9edf59a03bdd530e6d6485b5a37615beb0aae730",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-12-11T01:43:01.272Z"
+      "generatedAt": "2026-12-16T03:44:40.746Z"
     },
     {
       "filePath": "seed.sql",
@@ -449,11 +450,18 @@
       "generatedAt": "2026-10-18T21:38:34.826Z"
     },
     {
+      "filePath": "src/test/java/com/example/ts15quarkusbanking/bdd/GhkApi.java",
+      "type": "test",
+      "checksum": "1f76cae2300ce7298a8f179a62d0ec2bbe1460793c516d2783fe4b1901700681",
+      "feature": "features/payment_execution.feature",
+      "generatedAt": "2026-12-16T03:44:40.746Z"
+    },
+    {
       "filePath": "src/test/java/com/example/ts15quarkusbanking/bdd/PaymentExecutionSteps.java",
       "type": "test",
-      "checksum": "754b18798f89620d762faa20711893a7ec1b7b2a196978f287fb52e9171bf0b1",
+      "checksum": "7dd61fbc543089058c5b1ac2187223a06a48a951b5069644556b6745b12007d5",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-10-25T05:49:58.175Z"
+      "generatedAt": "2026-12-16T03:44:40.746Z"
     },
     {
       "filePath": "src/test/java/com/example/ts15quarkusbanking/bdd/RunCucumberTest.java",
