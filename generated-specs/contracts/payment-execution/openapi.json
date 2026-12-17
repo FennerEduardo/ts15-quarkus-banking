@@ -60,7 +60,7 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "Replays with the same key return the first result (200) instead of running the command again",
+            "description": "Replays with the same key and body return the first result (200) instead of running the command again; the same key with another body is refused (422, IDEMPOTENCY_KEY_REUSED)",
             "schema": {
               "type": "string"
             }
@@ -313,7 +313,8 @@
             "enum": [
               "created",
               "replayed",
-              "in-progress"
+              "in-progress",
+              "key-reused"
             ]
           },
           "aggregateId": {
@@ -367,6 +368,7 @@
               "NOT_FOUND",
               "CONFLICT",
               "IDEMPOTENCY_IN_PROGRESS",
+              "IDEMPOTENCY_KEY_REUSED",
               "PRECONDITION_FAILED",
               "VALIDATION",
               "DOMAIN_RULE",

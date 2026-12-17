@@ -29,6 +29,23 @@ public class CommandService {
     public static final String DEFAULT_AGGREGATE = "PaymentExecution";
     private static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules();
 
+    private static final ObjectMapper CANONICAL = new ObjectMapper().findAndRegisterModules()
+        .configure(com.fasterxml.jackson.databind.SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, true);
+
+    /**
+     * 3.8.0 PD-02: the fingerprint of a command's body (keys sorted), kept with its Idempotency-Key. The same key with
+     * another body is refused (key-reused, 422) instead of answering the first request's result.
+     */
+    static String bodyFingerprint(Map<String, Object> payload) {
+        try {
+            byte[] canonical = CANONICAL.writeValueAsBytes(payload == null ? Map.of() : payload);
+            byte[] sum = java.security.MessageDigest.getInstance("SHA-256").digest(canonical);
+            return java.util.HexFormat.of().formatHex(sum).substring(0, 32);
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** The fields an aggregate's commands wrote (its data column), as a map: empty when there are none or they do not parse. */
     static Map<String, Object> parseData(String json) {
         try {
@@ -155,9 +172,15 @@ public class CommandService {
     private Result execute(Connection conn, Request req, String traceparent) throws SQLException {
         String key = req.idempotencyKey();
         if (key != null) {
+            // 3.8.0 PD-02: the body's fingerprint goes in a row of its own (<key>#body); the response keeps its shape.
+            String body = bodyFingerprint(req.payload());
             if (update(conn, "INSERT INTO " + s + ".ghk_idempotency (tenant_id, key, status) VALUES (?, ?, 'PROCESSING') ON CONFLICT DO NOTHING", req.tenantId(), key) == 0) {
                 try (PreparedStatement ps = conn.prepareStatement("SELECT status, response FROM " + s + ".ghk_idempotency WHERE tenant_id = ? AND key = ?")) {
                     ps.setString(1, req.tenantId());
+                    ps.setString(2, key + "#body");
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next() && !body.equals(rs.getString(1))) return new Result("key-reused", req.aggregateId(), null, null);
+                    }
                     ps.setString(2, key);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (rs.next() && "COMPLETED".equals(rs.getString(1))) {
@@ -168,6 +191,7 @@ public class CommandService {
                 }
                 return new Result("in-progress", req.aggregateId(), null, null);
             }
+            update(conn, "INSERT INTO " + s + ".ghk_idempotency (tenant_id, key, status) VALUES (?, ?, ?)", req.tenantId(), key + "#body", body);
         }
         String type = req.type();
         String state = null;
@@ -278,6 +302,39 @@ public class CommandService {
     public ListResult list(String tenantId, String aggregateType, Map<String, String> filters, int page, int size, Contracts.Caller caller) throws SQLException {
         Contracts.AggregateContract contract = Contracts.ALL.get(aggregateType);
         if (contract != null) Contracts.authorize(contract.list(), caller, aggregateType + ".list");
+        return items(tenantId, aggregateType, filters, page, size, caller);
+    }
+
+    /**
+     * A named query of the features (3.8.0 PD-05), GET <route>/queries/<name>: the list with the query's own roles. A
+     * By<Field> query requires that filter (422). An unknown name is not found.
+     */
+    public ListResult query(String tenantId, String aggregateType, String name, Map<String, String> filters, int page, int size, Contracts.Caller caller) throws SQLException {
+        String key = name.replace('-', '_');
+        Contracts.AggregateContract contract = Contracts.ALL.get(aggregateType);
+        Contracts.QueryContract query = contract == null ? null : contract.queries().get(key);
+        if (query == null) throw new Contracts.NotFoundException(aggregateType + " has no query " + name);
+        Contracts.authorize(query.operation(), caller, aggregateType + "." + key);
+        if (query.by() != null && (filters == null || filters.get(query.by()) == null || filters.get(query.by()).isEmpty())) {
+            throw new Contracts.FieldValidationException(List.of(new Contracts.FieldError(query.by(), "required", query.by() + " is required")));
+        }
+        return items(tenantId, aggregateType, filters, page, size, caller);
+    }
+
+    /** Every live aggregate of a type, in every tenant: what a scheduled command runs on (Scheduler). */
+    public List<String[]> scheduledTargets(String aggregateType) throws SQLException {
+        List<String[]> out = new java.util.ArrayList<>();
+        try (Connection conn = connections.open();
+             PreparedStatement ps = conn.prepareStatement("SELECT tenant_id, id FROM " + s + ".ghk_aggregates WHERE aggregate_type = ? AND NOT deleted ORDER BY tenant_id, id")) {
+            ps.setString(1, aggregateType);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) out.add(new String[] { rs.getString(1), rs.getString(2) });
+            }
+        }
+        return out;
+    }
+
+    private ListResult items(String tenantId, String aggregateType, Map<String, String> filters, int page, int size, Contracts.Caller caller) throws SQLException {
         int p = Math.max(1, page);
         int n = Math.min(200, Math.max(1, size));
         StringBuilder where = new StringBuilder("tenant_id = ? AND aggregate_type = ? AND NOT deleted");

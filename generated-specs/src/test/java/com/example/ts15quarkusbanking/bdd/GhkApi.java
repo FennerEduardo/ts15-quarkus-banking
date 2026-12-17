@@ -78,6 +78,25 @@ public final class GhkApi {
         answers.add(call("POST", route + "/" + aggregateId + "/" + lastCommand, lastActor, lastBody, lastKey));
     }
 
+    /** The previous request's Idempotency-Key with another body: `change` merged into its body (3.8.0 PD-02). */
+    public void repeatChanged(String name, String sample, String change) {
+        if (lastCommand == null) command(name, sample);
+        try {
+            com.fasterxml.jackson.databind.node.ObjectNode body = (com.fasterxml.jackson.databind.node.ObjectNode) JSON.readTree(lastBody == null || lastBody.isBlank() ? "{}" : lastBody);
+            body.setAll((com.fasterxml.jackson.databind.node.ObjectNode) JSON.readTree(change));
+            answers.add(call("POST", route + "/" + aggregateId + "/" + lastCommand, lastActor, JSON.writeValueAsString(body), lastKey));
+        } catch (IOException e) {
+            throw new IllegalArgumentException(e);
+        }
+    }
+
+    /** The last answer refused an Idempotency-Key used with another body: 422 IDEMPOTENCY_KEY_REUSED. */
+    public void expectKeyReused() {
+        Answer a = last();
+        boolean reused = "IDEMPOTENCY_KEY_REUSED".equals(a.body().path("code").asText()) || "key-reused".equals(a.body().path("status").asText());
+        if (a.status() != 422 || !reused) throw new AssertionError("Expected 422 IDEMPOTENCY_KEY_REUSED, got " + a.status() + ": " + a.body());
+    }
+
     public void withoutAccess() {
         actor = "no-access";
     }

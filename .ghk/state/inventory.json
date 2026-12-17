@@ -7,8 +7,8 @@
       "checksum": "ab187c4d1b1552ef9f953fa41b4c0e77707fec7efc471c9444fd4856de2227f4",
       "contracts": {
         "contracts/payment-execution/ADR-PaymentExecution.md": "f27205f40b758f6187f08e0ae1eec6bfaca8e19eca325de5b6b4021a6f0bd5a0",
-        "contracts/payment-execution/openapi.json": "6fc680c13e7321f2e8826adaaa5ae7f256e8b8db9ceb0e9190cf88755c444918",
-        "openapi.json": "76082eb06c144c5981c6f0b4e014a3bfa062d90ffafee361e0ca18af33a1315e",
+        "contracts/payment-execution/openapi.json": "bc0a40b746162880d161bb7ee3212e6ed1e916f636e886f744129b09c7eda877",
+        "openapi.json": "4bc9dae07e58e6bec6301d11bf88ce340d1d26ba0adf425da9661b23c6446425",
         "contracts/payment-execution/asyncapi.json": "fc2a0159d3a9fdf6859f4b916f38fbaf974a103a9a6f48d49a2e62173e9a84da",
         "asyncapi.json": "0474b50d8f4a8428a605179ff2a4c6e346ba5f45591258628082cc4b3a1281f0"
       }
@@ -67,9 +67,9 @@
     {
       "filePath": "contracts/payment-execution/openapi.json",
       "type": "openapi",
-      "checksum": "6fc680c13e7321f2e8826adaaa5ae7f256e8b8db9ceb0e9190cf88755c444918",
+      "checksum": "bc0a40b746162880d161bb7ee3212e6ed1e916f636e886f744129b09c7eda877",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-12-08T06:47:38.697Z"
+      "generatedAt": "2026-12-17T15:06:00.188Z"
     },
     {
       "filePath": "docker-compose.yml",
@@ -102,9 +102,9 @@
     {
       "filePath": "openapi.json",
       "type": "openapi",
-      "checksum": "76082eb06c144c5981c6f0b4e014a3bfa062d90ffafee361e0ca18af33a1315e",
+      "checksum": "4bc9dae07e58e6bec6301d11bf88ce340d1d26ba0adf425da9661b23c6446425",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-12-08T06:47:38.697Z"
+      "generatedAt": "2026-12-17T15:06:00.188Z"
     },
     {
       "filePath": "pom.xml",
@@ -151,9 +151,9 @@
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/api/PaymentExecutionResource.java",
       "type": "test",
-      "checksum": "f424423c59bcf8e25ccb98d1e0e30c4a4dd6c2e3010f0436e97f1e527e1860c1",
+      "checksum": "60a2e518a8fe547922d940240717ca0edc98dfddc4f5fb33e537aa9490f9c44d",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-12-08T06:47:38.697Z"
+      "generatedAt": "2026-12-17T15:06:00.188Z"
     },
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/api/Problems.java",
@@ -298,9 +298,9 @@
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/runtime/CommandService.java",
       "type": "test",
-      "checksum": "2d46105e52f267371ae92bd5ca02b96e43d5386cc39530ff863f8ef329a7412e",
+      "checksum": "1c62c1847ee07bf5fdd8a076aeb65277df1c93c68467f24f2af0bdfbd8e89bfc",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-12-11T01:43:01.272Z"
+      "generatedAt": "2026-12-17T15:06:00.188Z"
     },
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/runtime/ConnectionFactory.java",
@@ -312,9 +312,9 @@
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/runtime/Contracts.java",
       "type": "test",
-      "checksum": "013d5d251e8dc01f6a6971419199e9da361d5cc3b63f38e08d7ee9cd92da3497",
+      "checksum": "be73fefec2bcd62db773113cb0ea80f2760004cc8ddd3ab36e3fc57b5a015fe0",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-11-28T09:57:34.244Z"
+      "generatedAt": "2026-12-17T15:06:00.188Z"
     },
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/runtime/DatabaseUrlConfigSource.java",
@@ -382,9 +382,9 @@
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/runtime/RuntimeProducers.java",
       "type": "test",
-      "checksum": "8837329d5e110b1027f1031156921ec66d8cc0597514d3f0693773bea02795b7",
+      "checksum": "262dbef4fab60c909a23aa745d2c8e453d23004f6c4846098a9c42a55cc29d3f",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-12-08T17:43:47.730Z"
+      "generatedAt": "2026-12-17T15:06:00.188Z"
     },
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/runtime/SagaOrchestrator.java",
@@ -392,6 +392,13 @@
       "checksum": "4794c9b0fe2704792cd78e5a62cb18e17d700db57cc835d5967014d9da4698e3",
       "feature": "features/payment_execution.feature",
       "generatedAt": "2026-10-25T05:49:58.175Z"
+    },
+    {
+      "filePath": "src/main/java/com/example/ts15quarkusbanking/runtime/Scheduler.java",
+      "type": "test",
+      "checksum": "b9f065645c9d007f7b404d2654819d93f364c8983f00311e84990ec3466e5daa",
+      "feature": "features/payment_execution.feature",
+      "generatedAt": "2026-12-17T15:06:00.188Z"
     },
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/runtime/Schema.java",
@@ -452,9 +459,9 @@
     {
       "filePath": "src/test/java/com/example/ts15quarkusbanking/bdd/GhkApi.java",
       "type": "test",
-      "checksum": "1f76cae2300ce7298a8f179a62d0ec2bbe1460793c516d2783fe4b1901700681",
+      "checksum": "376f1fd14694d8c76514dea3e74e64c8aa8757ff974038474a40efd6c5f6de8a",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-12-16T03:44:40.746Z"
+      "generatedAt": "2026-12-17T15:06:00.188Z"
     },
     {
       "filePath": "src/test/java/com/example/ts15quarkusbanking/bdd/PaymentExecutionSteps.java",
@@ -494,9 +501,16 @@
     {
       "filePath": "src/test/java/com/example/ts15quarkusbanking/runtime/RuntimeIntegrationTest.java",
       "type": "test",
-      "checksum": "b178520f37788e845151fc538a46787103f395127a51c8892de5a2adc7c5cf79",
+      "checksum": "14f09f3a6a33607c469e2ca0620e57df252a2691f40619a9a46c9da1618056be",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-12-11T01:43:01.272Z"
+      "generatedAt": "2026-12-17T15:06:00.188Z"
+    },
+    {
+      "filePath": "src/test/java/com/example/ts15quarkusbanking/runtime/SchedulerTest.java",
+      "type": "test",
+      "checksum": "2787bcc26fb3daad64350632eaa44cb65c4286be4a34b2fa6d6f95f9640bb228",
+      "feature": "features/payment_execution.feature",
+      "generatedAt": "2026-12-17T15:06:00.188Z"
     }
   ],
   "executions": []

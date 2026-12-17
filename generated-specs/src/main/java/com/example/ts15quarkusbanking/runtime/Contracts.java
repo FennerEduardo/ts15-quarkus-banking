@@ -36,13 +36,26 @@ public final class Contracts {
      * grants: commands of a role aggregate and the role each one gives the user (assign_docente → docente).
      * owner: BOLA (OWASP API1), the field that names the owner (@owner:field); null when the tenant owns the aggregate.
      */
-    public record AggregateContract(List<String> fields, Map<String, OperationContract> commands, OperationContract list, OperationContract get, Map<String, String> grants, String owner) {
+    public record AggregateContract(List<String> fields, Map<String, OperationContract> commands, OperationContract list, OperationContract get, Map<String, String> grants, String owner,
+                                    Map<String, QueryContract> queries, List<ScheduleContract> schedules) {
         public AggregateContract {
             fields = fields == null ? List.of() : fields;
             commands = commands == null ? Map.of() : commands;
             grants = grants == null ? Map.of() : grants;
+            queries = queries == null ? Map.of() : queries;
+            schedules = schedules == null ? List.of() : schedules;
         }
     }
+
+    /** A named query (GET <route>/queries/<name>, 3.8.0 PD-05): its roles, and the field a By<Field> query requires. */
+    public record QueryContract(List<String> roles, List<String> permissions, @com.fasterxml.jackson.annotation.JsonProperty("public") boolean isPublic, String by) {
+        public OperationContract operation() {
+            return new OperationContract(List.of(), roles, permissions, false, isPublic);
+        }
+    }
+
+    /** A scheduled command: a five-field cron (UTC) or an interval in ms (Scheduler). */
+    public record ScheduleContract(String command, String cron, Long everyMs) {}
 
     /** Another owner's aggregate (OWASP API1): 404, so its existence is not revealed. */
     public static final class NotFoundException extends RuntimeException {
@@ -105,7 +118,7 @@ public final class Contracts {
 
     private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     public static final Map<String, AggregateContract> ALL = parse(String.join("",
-        "{\"PaymentExecution\":{\"fields\":[],\"commands\":{\"execute_payment\":{\"fields\":[],\"roles\":[],\"permissions\":[],\"deletes\":false}},\"list\":{\"roles\":[],\"permissions\":[],\"public\":false},\"get\":{\"roles\":[],\"permissions\":[],\"public\":false},\"grants\":{},\"owner\":null}}"
+        "{\"PaymentExecution\":{\"fields\":[],\"commands\":{\"execute_payment\":{\"fields\":[],\"roles\":[],\"permissions\":[],\"deletes\":false}},\"list\":{\"roles\":[],\"permissions\":[],\"public\":false},\"get\":{\"roles\":[],\"permissions\":[],\"public\":false},\"grants\":{},\"owner\":null,\"queries\":{},\"schedules\":[]}}"
     ));
     /** Fields that are secrets (a password): validated, never stored in the read model or the events. */
     public static final Pattern SECRET = Pattern.compile("^(password|password_confirmation|current_password|new_password|passwd|secret|token|api_key|apikey)$", Pattern.CASE_INSENSITIVE);

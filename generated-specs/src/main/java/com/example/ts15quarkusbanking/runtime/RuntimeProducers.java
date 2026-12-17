@@ -29,4 +29,15 @@ public class RuntimeProducers {
     CommandService commandService(ConnectionFactory connections) {
         return new CommandService(connections, "public");
     }
+
+    private AutoCloseable scheduler;
+
+    /** The scheduled commands of the features (Scheduler), once the tables exist; GHK_SCHEDULER=false turns them off. */
+    void startScheduler(@Observes @jakarta.annotation.Priority(4000) StartupEvent event, CommandService commands) {
+        scheduler = Scheduler.start(commands);
+    }
+
+    void stopScheduler(@Observes io.quarkus.runtime.ShutdownEvent event) throws Exception {
+        if (scheduler != null) scheduler.close();
+    }
 }

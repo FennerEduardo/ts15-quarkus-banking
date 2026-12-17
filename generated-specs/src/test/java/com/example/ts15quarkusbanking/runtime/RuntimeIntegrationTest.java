@@ -158,6 +158,17 @@ class RuntimeIntegrationTest {
     }
 
     @Test
+    void it2bSameKeyWithAnotherBodyIsRefused() throws Exception {
+        var service = new CommandService(connections, schema);
+        Map<String, Object> other = new java.util.HashMap<>(PAYLOAD);
+        other.put("ghk_probe", "another body");
+        service.handle(new CommandService.Request("t1", "agg-r", COMMAND, PAYLOAD, "key-r", null));
+        assertEquals("replayed", service.handle(new CommandService.Request("t1", "agg-r", COMMAND, new java.util.HashMap<>(PAYLOAD), "key-r", null)).status());
+        assertEquals("key-reused", service.handle(new CommandService.Request("t1", "agg-r", COMMAND, other, "key-r", null)).status());
+        assertEquals(1, count("ghk_outbox", "aggregate_id = ?", "agg-r"));
+    }
+
+    @Test
     void it3ConcurrentRelaysPublishExactlyOnce() throws Exception {
         var service = new CommandService(connections, schema);
         for (int i = 0; i < 20; i++) service.handle(new CommandService.Request("t1", "agg-" + i, COMMAND, PAYLOAD));
