@@ -121,7 +121,7 @@ public final class Contracts {
         "{\"PaymentExecution\":{\"fields\":[],\"commands\":{\"execute_payment\":{\"fields\":[],\"roles\":[],\"permissions\":[],\"deletes\":false}},\"list\":{\"roles\":[],\"permissions\":[],\"public\":false},\"get\":{\"roles\":[],\"permissions\":[],\"public\":false},\"grants\":{},\"owner\":null,\"queries\":{},\"schedules\":[]}}"
     ));
     /** Fields that are secrets (a password): validated, never stored in the read model or the events. */
-    public static final Pattern SECRET = Pattern.compile("^(password|password_confirmation|current_password|new_password|passwd|secret|token|api_key|apikey)$", Pattern.CASE_INSENSITIVE);
+    public static final Pattern SECRET = Pattern.compile("^(password|password_?confirmation|current_?password|new_?password|passwd|secret|token|api_?key)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
     private static final Pattern UUID_PATTERN = Pattern.compile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", Pattern.CASE_INSENSITIVE);
 
@@ -221,6 +221,7 @@ public final class Contracts {
                     // Money (K-03): a decimal amount as text, never a float, with at most the decimals of its currency.
                     case "money" -> v instanceof String s && MONEY_TEXT.matcher(s).matches() && decimals(s) <= Money.scaleOf(currencyOf(payload)) ? null
                         : "must be an amount as text with at most " + Money.scaleOf(currencyOf(payload)) + " decimals, e.g. \"1250.00\"";
+                    case "unsigned" -> String.valueOf(v).trim().startsWith("-") ? "must not be negative" : null;
                     case "currency" -> v instanceof String s && s.matches("^[A-Z]{3}$") ? null : "must be an ISO 4217 currency code, e.g. \"COP\"";
                     default -> null;
                 };
@@ -270,7 +271,7 @@ public final class Contracts {
 
     /** The currency of a payload's money fields: its currency field, else GHK_DEFAULT_CURRENCY. */
     static String currencyOf(Map<String, Object> payload) {
-        for (String k : List.of("currency", "moneda", "currency_code")) if (payload.get(k) instanceof String s && !s.isBlank()) return s.toUpperCase();
+        for (String k : List.of("currency", "moneda", "divisa", "currency_code", "currencyCode", "Currency", "Moneda", "Divisa", "CurrencyCode")) if (payload.get(k) instanceof String s && !s.isBlank()) return s.toUpperCase();
         return System.getenv().getOrDefault("GHK_DEFAULT_CURRENCY", "").toUpperCase();
     }
 

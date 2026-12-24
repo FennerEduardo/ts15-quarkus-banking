@@ -1,7 +1,7 @@
 {
-  "$schema": "https://unpkg.com/gherkin-ai@3.8/schemas/state/inventory.schema.json",
+  "$schema": "https://unpkg.com/gherkin-ai@3.9/schemas/state/inventory.schema.json",
   "version": "2",
-  "cliVersion": "3.8.0",
+  "cliVersion": "3.9.0",
   "features": {
     "features/payment_execution.feature": {
       "checksum": "ab187c4d1b1552ef9f953fa41b4c0e77707fec7efc471c9444fd4856de2227f4",
@@ -74,9 +74,9 @@
     {
       "filePath": "docker-compose.yml",
       "type": "config",
-      "checksum": "11aac3b3842407dfa9763639e649accc723c3e497ef69af039c76cbeb9319b4d",
+      "checksum": "6761deb3df363ca7c2ab69c8f634ee1ca09447a3e594f225c877fcad09766ca1",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-12-11T01:43:01.272Z"
+      "generatedAt": "2026-12-24T15:21:57.460Z"
     },
     {
       "filePath": "Dockerfile",
@@ -116,9 +116,9 @@
     {
       "filePath": "prompts/payment-execution/brief.md",
       "type": "prompt",
-      "checksum": "bef41b98fda961137a12e6fe9edf59a03bdd530e6d6485b5a37615beb0aae730",
+      "checksum": "fbeedecd0d8d483574a70d8541ec69cb1ca7bd0eef078a9628876285b9487c49",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-12-16T03:44:40.746Z"
+      "generatedAt": "2026-12-24T15:21:57.460Z"
     },
     {
       "filePath": "seed.sql",
@@ -312,9 +312,9 @@
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/runtime/Contracts.java",
       "type": "test",
-      "checksum": "be73fefec2bcd62db773113cb0ea80f2760004cc8ddd3ab36e3fc57b5a015fe0",
+      "checksum": "5e1057a23655d2bc14de93793fad37aa53a6a0d453f43861938d31d0bae46e56",
       "feature": "features/payment_execution.feature",
-      "generatedAt": "2026-12-17T15:06:00.188Z"
+      "generatedAt": "2026-12-24T15:21:57.460Z"
     },
     {
       "filePath": "src/main/java/com/example/ts15quarkusbanking/runtime/DatabaseUrlConfigSource.java",

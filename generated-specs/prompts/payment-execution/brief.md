@@ -4,8 +4,6 @@
 > Quiero ejecutar una transferencia hacia un Creditor
 > Para que el pago se liquide una sola vez y quede trazado con ISO 20022
 
-The developer reads Spanish: write explanations and code comments in Spanish; keep the names the specification uses.
-
 ## Goal
 
 Make the scenarios of `features/payment_execution.feature` pass in this java/quarkus project. The feature file is the contract: reviewers and `ghk converge` measure the code against it, so behaviour it does not describe is out of scope, and a scenario that only passes with a placeholder does not count.

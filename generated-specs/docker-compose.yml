@@ -1,25 +1,44 @@
 name: ts15-quarkus-banking
 
 services:
-  # Host Environment SDK Isolation Sandbox
+  # The service, built from its Dockerfile. The default secrets are for this machine only: set yours in .env.
   app:
-    image: maven:3.9-eclipse-temurin-21
+    build: .
     container_name: ts15-quarkus-banking-app
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-dev_user}:${POSTGRES_PASSWORD:-dev_password}@postgresql:5432/${POSTGRES_DB:-ts15-quarkus-banking_db}
+      - GHK_BROKER=pubsub
+      - PUBSUB_PROJECT_ID=${PUBSUB_PROJECT_ID:-local-project}
+      - PUBSUB_EMULATOR_HOST=pubsub:8085
+      - JWT_SECRET=${JWT_SECRET:-local-development-only-secret-32-chars}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgresql:
+        condition: service_healthy
+      pubsub:
+        condition: service_started
+
+  # The toolchain of the stack, for builds and tests without installing it: docker compose run --rm sdk <command>
+  sdk:
+    image: maven:3.9-eclipse-temurin-21
+    profiles: ["tools"]
     volumes:
       - .:/app
     working_dir: /app
     environment:
       - QUARKUS_PROFILE=dev
       - SERVER_PORT=8080
-      - DATABASE_URL=${DATABASE_URL:-postgresql://dev_user:dev_password@postgresql:5432/ts15-quarkus-banking_db}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-dev_user}:${POSTGRES_PASSWORD:-dev_password}@postgresql:5432/${POSTGRES_DB:-ts15-quarkus-banking_db}
       - GHK_BROKER=pubsub
       - PUBSUB_PROJECT_ID=${PUBSUB_PROJECT_ID:-local-project}
-      - PUBSUB_EMULATOR_HOST=${PUBSUB_EMULATOR_HOST:-pubsub:8085}
-    ports:
-      - "8080:8080"
+      - PUBSUB_EMULATOR_HOST=pubsub:8085
+      - JWT_SECRET=${JWT_SECRET:-local-development-only-secret-32-chars}
     depends_on:
-      - postgresql
-      - pubsub
+      postgresql:
+        condition: service_healthy
+      pubsub:
+        condition: service_started
 
   # Database Service (postgresql)
   postgresql:
@@ -30,6 +49,12 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-ts15-quarkus-banking_db}
       POSTGRES_USER: ${POSTGRES_USER:-dev_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev_password}
+    healthcheck:
+      # Over TCP: while a new volume is initialised the server answers on its socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
     ports:
       - "5432:5432"
     volumes:
