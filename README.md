@@ -1,8 +1,8 @@
 # ts15-quarkus-banking
 
-Reference project for [gherkin-ai](https://github.com/FennerEduardo/gherkin-ai-cli) 3.2.1. A BIAN Payment Execution microservice in Quarkus 3.40 LTS. It follows the `banking` industry profile (BIAN Service Landscape and ISO 20022) and publishes to Google Cloud Pub/Sub.
+Reference project for [gherkin-ai](https://github.com/FennerEduardo/gherkin-ai) 3.9.0. A BIAN Payment Execution microservice in Quarkus 3.40 LTS. It follows the `banking` industry profile (BIAN Service Landscape and ISO 20022) and publishes to Google Cloud Pub/Sub.
 
-The project was created with the CLI from start to finish (`ghk init --enterprise --industry banking`, `ghk lint`, `ghk generate`). Everything in `generated-specs/` was generated from the specification in `features/payment_execution.feature`. The project builds, its generated tests pass, and its runtime integration suite passes against the Pub/Sub emulator, as verified on 2026-10-30 (see [Verification](#verification)).
+The project was created with the CLI from start to finish (`ghk init --enterprise --industry banking`, `ghk lint`, `ghk generate`). Everything in `generated-specs/` was generated from the specification in `features/payment_execution.feature`. The project builds, its generated tests pass, and its runtime integration suite passes against the Pub/Sub emulator, as verified on 2026-12-28 (see [Verification](#verification)).
 
 ## Stack
 
@@ -25,7 +25,7 @@ The `banking` profile adds deterministic lint rules to `ghk lint`, and rules tha
 | GHK103 | A feature that moves money covers a duplicated request (same idempotency key) |
 | GHK104 | ISO 20022 / BIAN vocabulary (Debtor and Creditor, not payer and payee) |
 
-`ghk generate` writes the profile's guidance for agents to `.ghe/industry-context.md` and `.json` (not committed; they are regenerated). It also adds `x-industry` to the OpenAPI and AsyncAPI contracts (standards and the `@bian`, `@iso20022` and `@capability` classification) and an "Industry Standards" section to the ADR. Show the full profile with `ghk industry show banking`.
+`ghk generate` writes the profile's guidance for agents to `.ghk/state/industry-context.md` and `.json` (not committed; they are regenerated). It also adds `x-industry` to the OpenAPI and AsyncAPI contracts (standards and the `@bian`, `@iso20022` and `@capability` classification) and an "Industry Standards" section to the ADR. Show the full profile with `ghk industry show banking`.
 
 ## Specification
 
@@ -42,7 +42,7 @@ Scenarios:
 3. Solicitud sin un token de acceso válido
 4. Pago rechazado por fondos insuficientes
 
-With the banking rules active, `ghk lint` scores it 99/100. `ghk converge` gives 92%, above the 80% threshold of the pull-request gate. Commands are not inferred from Spanish steps, so the feature declares them with `@command:ExecutePayment` and `@event:PaymentExecuted` (lint rule GHK016). The generated API exposes `execute_payment` instead of a generic `process_payment_execution`, and traceability reaches 100%.
+With the banking rules active, `ghk lint` scores it 94/100. `ghk converge` gives 92%, above the 80% threshold of the pull-request gate. Commands are not inferred from Spanish steps, so the feature declares them with `@command:ExecutePayment` and `@event:PaymentExecuted` (lint rule GHK016). The generated API exposes `execute_payment` instead of a generic `process_payment_execution`, and traceability reaches 100%.
 
 ## Repository layout
 
@@ -53,7 +53,7 @@ With the banking rules active, `ghk lint` scores it 99/100. `ghk converge` gives
 | `generated-specs/` | The generated project: domain kernel, runtime, application layer, contracts, tests and agent prompts |
 | `generated-specs/Dockerfile`, `.dockerignore` | Production image (multi-stage, non-root) with liveness and readiness probes |
 | `generated-specs/contracts/payment-execution/` | OpenAPI, AsyncAPI and ADR of the feature (with `x-industry`) |
-| `.gherkin-ai/constitution.yaml` | Enterprise constitution (`ghk init --enterprise`): architecture, stack, security and the banking compliance frameworks that agents and `ghk converge` check against. The rest of `.gherkin-ai/` (credentials, logs) is ignored |
+| `.ghk/constitution.yaml` | Enterprise constitution (`ghk init --enterprise`): architecture, stack, security and the banking compliance frameworks that agents and `ghk converge` check against. |
 | `.ghkgovernance.yaml` | Agent governance policy (read by the gherkin-ai agent firewall) |
 | `.github/workflows/gherkin-ai-gate.yml` | Pull-request quality gate (`ghk lint` and `ghk converge`, CLI version pinned) |
 
@@ -105,12 +105,12 @@ The runtime kernel chooses its event broker when it starts: `GHK_BROKER` if set,
 | AWS | Amazon MQ for RabbitMQ | `AMQP_URL` (the broker's `amqps://` endpoint) |
 | Azure | Service Bus | Generate with `stack.messaging: "servicebus"` (adds the Azure SDK), then `SERVICEBUS_NAMESPACE` with a managed identity |
 
-The full list of variables and the per-cloud services are in the [deployment guide](https://github.com/FennerEduardo/gherkin-ai-cli/blob/main/docs/DEPLOYMENT.md).
+The full list of variables and the per-cloud services are in the [deployment guide](https://github.com/FennerEduardo/gherkin-ai/blob/main/docs/DEPLOYMENT.md).
 
 ## Regenerate
 
 ```bash
-npm install -g gherkin-ai@3.2.1
+npm install -g gherkin-ai@3.9.0
 ghk lint -f features/payment_execution.feature
 ghk generate -f features/payment_execution.feature
 ghk converge -f features/payment_execution.feature     # specification-to-code convergence
@@ -127,16 +127,16 @@ Regeneration replaces only files that are unchanged since they were generated. A
 
 ## Verification
 
-Verified on 2026-10-30 with gherkin-ai 3.2.2, in the official Linux images (Docker):
+Verified on 2026-12-28 with gherkin-ai 3.9.0 from npm, in the official Linux images (Docker):
 
-| Check | Image | Result | Time |
-|---|---|---|---|
-| Quarkus 3.40 LTS (Java 21): build, tests and runtime integration against the Pub/Sub emulator (IT1–IT7 and the HTTP API) | `maven:3.9-eclipse-temurin-21` | pass | 573 s |
-| Production image: `docker build`, start against a fresh PostgreSQL database (the service creates its tables) and the Pub/Sub emulator, liveness `/q/health/live` and readiness `/q/health/ready` answer 200 | `Dockerfile` | pass | included above |
+| Check | Image | Result |
+|---|---|---|
+| Quarkus 3.40 LTS (Java 21): build, tests and runtime integration against the Pub/Sub emulator (IT1–IT7 and the HTTP API) | `maven:3.9-eclipse-temurin-21` | pass |
+| Production image: `docker build`, start against a fresh PostgreSQL database (the service creates its tables) and the Pub/Sub emulator, liveness `/q/health/live` and readiness `/q/health/ready` answer 200 | `Dockerfile` | pass |
 
-CLI checks with 3.2.1: `ghk lint` 99/100 (banking rules active), `ghk validate` passes, and `ghk converge` 92% (specification quality, scenario coverage, contracts, architecture policy and traceability; run it for the breakdown).
+CLI checks with 3.9.0: `ghk lint` 94/100 (banking rules active), `ghk validate` passes, and `ghk converge` 92% (specification quality, scenario coverage, contracts, architecture policy and traceability; run it for the breakdown).
 
-The same recipes run in the gherkin-ai CI for every supported stack (golden `quarkus-pubsub`). The method and the full results are in the [evaluation report](https://github.com/FennerEduardo/gherkin-ai-cli/blob/main/docs/EVALUATION_REPORT.md).
+The same recipes run in the gherkin-ai CI for every supported stack (golden `quarkus-pubsub`). The method and the full results are in the [evaluation report](https://github.com/FennerEduardo/gherkin-ai/blob/main/docs/EVALUATION_REPORT.md).
 
 ## License
 
